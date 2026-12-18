@@ -125,6 +125,7 @@ class InventoryServiceImplTest {
         assertAmount("0", captor.getValue().getQuantityBefore());
         assertAmount("5000", captor.getValue().getQuantityAfter());
         verify(cache).evictIngredientCaches(BUSINESS, MILK);
+        verify(inventoryCache).evictInventoryCaches(BUSINESS);
         InOrder order = inOrder(access, inventory, movements);
         order.verify(access).lockActiveBusiness(BUSINESS);
         order.verify(inventory).saveAndFlush(any(InventoryItem.class));
@@ -213,6 +214,7 @@ class InventoryServiceImplTest {
         var result = service.recordStockLoss(BUSINESS, ITEM,
                 new StockLossRequest(StockMovementType.WASTAGE, decimal("500"), null, "Spillage"));
         assertAmount("4500", result.currentQuantity());
+        verify(inventoryCache).evictInventoryCaches(BUSINESS);
         ArgumentCaptor<StockMovement> captor = ArgumentCaptor.forClass(StockMovement.class);
         verify(movements).save(captor.capture());
         assertEquals("Spillage", captor.getValue().getReason());
@@ -225,6 +227,7 @@ class InventoryServiceImplTest {
         assertThrows(BusinessException.class, () -> service.recordStockLoss(BUSINESS, ITEM,
                 new StockLossRequest(StockMovementType.DAMAGE, decimal("101"), null, "Bottle damaged")));
         assertAmount("100", item.getCurrentQuantity());
+        verifyNoInteractions(inventoryCache);
         verify(inventory, never()).saveAndFlush(any());
         verifyNoInteractions(movements);
     }

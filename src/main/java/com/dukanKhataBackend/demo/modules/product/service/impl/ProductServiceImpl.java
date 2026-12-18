@@ -1,6 +1,7 @@
 
 package com.dukanKhataBackend.demo.modules.product.service.impl;
 
+import com.dukanKhataBackend.demo.modules.inventory.cache.InventoryCacheService;
 import com.dukanKhataBackend.demo.modules.recipe.cache.RecipeCacheService;
 import com.dukanKhataBackend.demo.modules.recipe.repository.ProductRecipeRepository;
 import com.dukanKhataBackend.demo.common.exception.BusinessException;
@@ -40,6 +41,7 @@ public class ProductServiceImpl implements ProductService {
 
     private final BusinessService businessService;
 
+    private final InventoryCacheService inventoryCacheService;
     private final ProductCacheService productCacheService;
 
     private final RecipeCacheService recipeCacheService;
@@ -197,6 +199,8 @@ public class ProductServiceImpl implements ProductService {
                 productRepository.saveAndFlush(product);
 
         // Invalidate list and individual product details
+        // Inventory details and filtered pages depend on this name and active flag.
+        inventoryCacheService.evictInventoryCaches(businessId);
         productCacheService.evictProductCaches(
                 businessId,
                 productId
@@ -246,6 +250,8 @@ public class ProductServiceImpl implements ProductService {
                 productRepository.saveAndFlush(product);
 
         // Remove outdated product caches
+        // Inventory details and filtered pages depend on this name and active flag.
+        inventoryCacheService.evictInventoryCaches(businessId);
         productCacheService.evictProductCaches(
                 businessId,
                 productId
@@ -289,6 +295,8 @@ public class ProductServiceImpl implements ProductService {
                 productRepository.saveAndFlush(product);
 
         // Remove outdated product caches
+        // Inventory details and filtered pages depend on this name and active flag.
+        inventoryCacheService.evictInventoryCaches(businessId);
         productCacheService.evictProductCaches(
                 businessId,
                 productId

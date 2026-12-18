@@ -3,10 +3,11 @@ spring:
   application:
     name: dukan-khata-backend
 
+
   # PostgreSQL Database Configuration
   datasource:
-    url: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require
-    username: postgres.zddkbuquibbxigdhjmum
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
@@ -44,8 +45,9 @@ spring:
       port: ${REDIS_PORT}
       username: ${REDIS_USERNAME:default}
       password: ${REDIS_PASSWORD}
-      connect-timeout: 5s
-      timeout: 3s
+
+      connect-timeout: 15s
+      timeout: 15s
 
       ssl:
         enabled: ${REDIS_SSL:true}
@@ -81,6 +83,9 @@ management:
 
 # Authentication Configuration
 app:
+  inventory:
+    cache:
+      reads-enabled: ${APP_INVENTORY_CACHE_READS_ENABLED:true}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   session:

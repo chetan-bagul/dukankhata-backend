@@ -9,8 +9,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.cache.Cache;
+import org.springframework.cache.transaction.TransactionAwareCacheDecorator;
+import org.springframework.data.redis.cache.RedisCache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.function.Supplier;
 
@@ -144,6 +148,12 @@ public class InventoryCacheService {
 
     ) {
 
+        // A write transaction must see its own changes and never publish uncommitted data.
+        if (TransactionSynchronizationManager.isActualTransactionActive()
+                && !TransactionSynchronizationManager.isCurrentTransactionReadOnly()) {
+            return loader.get();
+        }
+
         Cache cache = null;
 
         try {
@@ -193,7 +203,8 @@ public class InventoryCacheService {
 
             try {
 
-                cache.put(key, response);
+                // Keep Redis failures inside this try block instead of a deferred callback.
+                immediate(cache).put(key, response);
 
             } catch (RuntimeException exception) {
 
@@ -235,5 +246,60 @@ public class InventoryCacheService {
                 responseType,
                 loader
         );
+    }
+
+    /** Invalidate only after the enclosing database transaction commits. */
+    public void evictInventoryCaches(Long businessId) {
+        java.util.Objects.requireNonNull(businessId, "Business ID is required");
+        if (!TransactionSynchronizationManager.isActualTransactionActive()
+                || !TransactionSynchronizationManager.isSynchronizationActive()) {
+            throw new IllegalStateException("Inventory invalidation requires an active synchronized transaction");
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        invalidateInventoryCaches(businessId);
+                    }
+                });
+    }
+
+    private Cache immediate(Cache cache) {
+        if (cache instanceof TransactionAwareCacheDecorator decorator) {
+            return decorator.getTargetCache();
+        }
+        return cache;
+    }
+
+    private void invalidateInventoryCaches(Long businessId) {
+        // A delimiter after the business ID prevents business 1 matching business 10.
+        // No authentication/session, ingredient or recipe cache is cleared here.
+        for (String name : java.util.List.of(
+                InventoryCacheNames.INVENTORY_ITEM,
+                InventoryCacheNames.INVENTORY_SUMMARY,
+                InventoryCacheNames.INVENTORY_LIST,
+                InventoryCacheNames.INVENTORY_LOW_STOCK)) {
+            try {
+                Cache cache = cacheManager.getCache(name);
+                if (cache != null) {
+                    Cache target = immediate(cache);
+                    if (target instanceof RedisCache redis) {
+                        String scope = InventoryCacheKey.business(businessId);
+                        if (InventoryCacheNames.INVENTORY_SUMMARY.equals(name)) {
+                            redis.evict(scope);
+                        } else {
+                            redis.clear(scope + ":*");
+                        }
+                    } else {
+                        // Fallback for cache providers without pattern support.
+                        target.invalidate();
+                    }
+                }
+            } catch (RuntimeException exception) {
+                log.warn("Inventory cache invalidation failed: cache={}, business={}",
+                        name, businessId, exception);
+            }
+        }
     }
 }

@@ -24,6 +24,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.springframework.data.redis.cache.RedisCacheWriter;
+import org.springframework.data.redis.cache.BatchStrategies;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 
@@ -98,7 +99,7 @@ public class CacheActivationConfig
                             RedisCacheWriter.create(
                                     connectionFactory,
                                     configurer ->
-                                            configurer.immediateWrites()
+                                            configurer.immediateWrites().batchStrategy(BatchStrategies.scan(250))
                             )
                     );
 

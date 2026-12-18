@@ -1,4 +1,8 @@
 package com.dukanKhataBackend.demo;
+import com.dukanKhataBackend.demo.modules.ingredient.dto.request.UpdateIngredientRequest;
+import com.dukanKhataBackend.demo.modules.product.dto.request.UpdateProductRequest;
+import com.dukanKhataBackend.demo.modules.inventory.cache.InventoryCacheKey;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import com.dukanKhataBackend.demo.common.exception.BusinessException;
 import com.dukanKhataBackend.demo.common.exception.ResourceNotFoundException;
@@ -45,6 +49,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @EnabledIfEnvironmentVariable(named = "RUN_PART12_INTEGRATION", matches = "true")
 @SpringBootTest(properties = {
+        "app.inventory.cache.reads-enabled=true",
         "spring.datasource.url=jdbc:postgresql://127.0.0.1:15432/postgres",
         "spring.datasource.username=postgres",
         "spring.datasource.password=",
@@ -191,6 +196,7 @@ class Part12InventoryIntegrationTest {
     @Test
     void otherBusinessOwnerCannotReadOrModifyInventory() {
         var item = initialize("10", "1", "0");
+        warmInventory(item.id());
         authenticate(newOwner());
 
         assertThrows(ResourceNotFoundException.class,
@@ -231,5 +237,90 @@ class Part12InventoryIntegrationTest {
 
     private static void assertAmount(String expected, BigDecimal actual) {
         assertEquals(0, number(expected).compareTo(actual));
+    }
+
+    @Autowired StringRedisTemplate redis;
+    private static final String PREFIX = "dukankhata:cache:inventory-";
+
+    private List<String> warmInventory(Long id) {
+        var all = new InventoryFilterRequest(null, false, false, 0, 10, "id", "ASC");
+        var low = new InventoryFilterRequest(null, true, false, 0, 10, "id", "ASC");
+        inventory.getInventoryItem(businessId, id);
+        inventory.getInventorySummary(businessId);
+        inventory.getInventory(businessId, all);
+        inventory.getLowStockItems(businessId, low);
+        List<String> keys = List.of(
+                PREFIX + "item::" + InventoryCacheKey.item(businessId, id),
+                PREFIX + "summary::" + InventoryCacheKey.summary(businessId),
+                PREFIX + "list::" + InventoryCacheKey.list(businessId, all),
+                PREFIX + "low-stock::" + InventoryCacheKey.list(businessId, low));
+        for (int i = 0; i < keys.size(); i++) {
+            long ttl = redis.getExpire(keys.get(i));
+            assertTrue(ttl > 0 && ttl <= (i < 2 ? 60 : 30), keys.get(i) + " ttl=" + ttl);
+        }
+        // A second page read exercises the generic Redis deserializer.
+        assertEquals(id, inventory.getInventory(businessId, all).content().getFirst().id());
+        return keys;
+    }
+
+    @Test
+    void ingredientChangesRefreshAllFourRegionsAndPreserveAnotherBusiness() {
+        Long id = initialize("5", "1", "10").id();
+        var keys = warmInventory(id);
+        String other = PREFIX + "item::business:" + businessId + "0:item:" + id;
+        redis.opsForValue().set(other, "sentinel", java.time.Duration.ofSeconds(60));
+        try {
+            ingredients.updateIngredient(businessId, ingredientId, new UpdateIngredientRequest("Fresh milk"));
+            keys.forEach(key -> assertFalse(redis.hasKey(key), key));
+            assertEquals("sentinel", redis.opsForValue().get(other));
+            assertEquals("Fresh milk", inventory.getInventoryItem(businessId, id).itemName());
+            assertEquals("Fresh milk", inventory.getLowStockItems(businessId, null).content().getFirst().itemName());
+            ingredients.archiveIngredient(businessId, ingredientId);
+            assertFalse(inventory.getInventoryItem(businessId, id).active());
+            assertEquals(0, inventory.getInventorySummary(businessId).totalInventoryItems());
+            ingredients.restoreIngredient(businessId, ingredientId);
+            assertTrue(inventory.getInventoryItem(businessId, id).active());
+            assertEquals(1, inventory.getInventorySummary(businessId).totalInventoryItems());
+        } finally {
+            redis.delete(other);
+        }
+    }
+
+    @Test
+    void productRenameArchiveAndRestoreRefreshInventory() {
+        Long product = products.createProduct(businessId, new CreateProductRequest(
+                "Cookies", ProductTrackingType.QUANTITY_BASED, "piece", number("6"))).id();
+        Long id = inventory.initializeInventory(businessId, new InitializeInventoryRequest(
+                InventoryItemType.PRODUCT, null, product,
+                new OpeningStockRequest(number("4"), number("12"), null), number("5"))).id();
+        var keys = warmInventory(id);
+        products.updateProduct(businessId, product, new UpdateProductRequest("Biscuit", "piece", number("6")));
+        keys.forEach(key -> assertFalse(redis.hasKey(key), key));
+        assertEquals("Biscuit", inventory.getInventoryItem(businessId, id).itemName());
+        products.archiveProduct(businessId, product);
+        assertEquals(0, inventory.getInventorySummary(businessId).totalInventoryItems());
+        assertFalse(inventory.getInventoryItem(businessId, id).active());
+        products.restoreProduct(businessId, product);
+        assertTrue(inventory.getInventoryItem(businessId, id).active());
+        assertEquals(1, inventory.getInventorySummary(businessId).totalInventoryItems());
+    }
+
+    @Test
+    void rollbackKeepsWarmValuesAndCommittedAdjustmentRefreshesQuantity() {
+        Long id = initialize("5", "1", "10").id();
+        var keys = warmInventory(id);
+        var change = new StockAdjustmentRequest(StockMovementType.ADJUSTMENT_IN, number("8"), null, "Count");
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            inventory.adjustStock(businessId, id, change);
+            assertAmount("13", inventory.getInventoryItem(businessId, id).currentQuantity());
+            keys.forEach(key -> assertTrue(redis.hasKey(key)));
+            status.setRollbackOnly();
+        });
+        keys.forEach(key -> assertTrue(redis.hasKey(key)));
+        assertAmount("5", inventory.getInventoryItem(businessId, id).currentQuantity());
+        inventory.adjustStock(businessId, id, change);
+        keys.forEach(key -> assertFalse(redis.hasKey(key)));
+        assertAmount("13", inventory.getInventoryItem(businessId, id).currentQuantity());
+        assertEquals(0, inventory.getLowStockItems(businessId, null).totalElements());
     }
 }

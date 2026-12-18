@@ -271,6 +271,8 @@ public class IngredientServiceImpl implements IngredientService {
 
         // Remove outdated list and detail caches.
 
+        // Inventory details and filtered pages depend on this name and active flag.
+        inventoryCacheService.evictInventoryCaches(businessId);
         ingredientCacheService.evictIngredientCaches(
                 businessId,
                 ingredientId
@@ -366,6 +368,8 @@ public class IngredientServiceImpl implements IngredientService {
 
         // Invalidate ingredient caches.
 
+        // Inventory details and filtered pages depend on this name and active flag.
+        inventoryCacheService.evictInventoryCaches(businessId);
         ingredientCacheService.evictIngredientCaches(
                 businessId,
                 ingredientId
@@ -433,6 +437,8 @@ public class IngredientServiceImpl implements IngredientService {
 
         // Remove outdated ingredient caches.
 
+        // Inventory details and filtered pages depend on this name and active flag.
+        inventoryCacheService.evictInventoryCaches(businessId);
         ingredientCacheService.evictIngredientCaches(
                 businessId,
                 ingredientId

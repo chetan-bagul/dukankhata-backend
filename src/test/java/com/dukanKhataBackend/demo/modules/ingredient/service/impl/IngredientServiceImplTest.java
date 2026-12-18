@@ -1,5 +1,6 @@
 package com.dukanKhataBackend.demo.modules.ingredient.service.impl;
 
+import com.dukanKhataBackend.demo.modules.inventory.cache.InventoryCacheService;
 import com.dukanKhataBackend.demo.common.exception.BusinessException;
 import com.dukanKhataBackend.demo.common.exception.DuplicateResourceException;
 import com.dukanKhataBackend.demo.common.exception.ResourceNotFoundException;
@@ -59,6 +60,9 @@ class IngredientServiceImplTest {
 
     @Mock
     private IngredientCacheService ingredientCacheService;
+
+    @Mock
+    private InventoryCacheService inventoryCacheService;
 
     @InjectMocks
     private IngredientServiceImpl ingredientService;
@@ -517,6 +521,7 @@ class IngredientServiceImplTest {
                         BUSINESS_ID,
                         INGREDIENT_ID
                 );
+        verify(inventoryCacheService).evictInventoryCaches(BUSINESS_ID);
     }
 
 
@@ -597,6 +602,7 @@ class IngredientServiceImplTest {
                         BUSINESS_ID,
                         INGREDIENT_ID
                 );
+        verify(inventoryCacheService).evictInventoryCaches(BUSINESS_ID);
 
         verify(ingredientCacheService)
                 .evictArchivedPackageCaches(
@@ -645,6 +651,7 @@ class IngredientServiceImplTest {
                         BUSINESS_ID,
                         INGREDIENT_ID
                 );
+        verify(inventoryCacheService).evictInventoryCaches(BUSINESS_ID);
 
         // Restoring ingredient must not restore packages.
 

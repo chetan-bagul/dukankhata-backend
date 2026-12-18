@@ -77,7 +77,7 @@ public class InventoryServiceImpl implements InventoryService {
     private final Validator validator;
     private final InventoryCacheService inventoryCacheService;
 
-    // Keep disabled until all stock and master-data writes invalidate cached reads.
+    // Allow a database-only fallback for inventory reads during rollout.
     @Value("${app.inventory.cache.reads-enabled:false}")
     private boolean inventoryCacheReadsEnabled;
 
@@ -102,7 +102,7 @@ public class InventoryServiceImpl implements InventoryService {
                     businessId, InventoryItemType.INGREDIENT, ingredient.getId(), null,
                     ingredient.getBaseUnit(), request.openingStock(), request.minimumStockLevel());
             setTracking(ingredient, true);
-            return response(item, detailsResolver.fromIngredient(ingredient));
+            return invalidateAfterMutation(businessId, response(item, detailsResolver.fromIngredient(ingredient)));
         }
 
         Product product = requireProductForUpdate(businessId, request.productId());
@@ -114,7 +114,7 @@ public class InventoryServiceImpl implements InventoryService {
         InventoryItem item = createInventory(
                 businessId, InventoryItemType.PRODUCT, null, product.getId(),
                 BaseUnit.PIECE, request.openingStock(), request.minimumStockLevel());
-        return response(item, detailsResolver.fromProduct(product));
+        return invalidateAfterMutation(businessId, response(item, detailsResolver.fromProduct(product)));
     }
 
     // 2. Enable, pause or resume ingredient tracking.
@@ -133,7 +133,7 @@ public class InventoryServiceImpl implements InventoryService {
         if (!request.inventoryTrackingEnabled()) {
             // No new zero-balance item or movement is created on disable.
             setTracking(ingredient, false);
-            return existing.map(item -> response(item, detailsResolver.fromIngredient(ingredient)));
+            return invalidateAfterMutation(businessId, existing.map(item -> response(item, detailsResolver.fromIngredient(ingredient))));
         }
 
         requireActiveIngredient(ingredient);
@@ -149,7 +149,7 @@ public class InventoryServiceImpl implements InventoryService {
                     businessId, InventoryItemType.INGREDIENT, ingredientId, null,
                     ingredient.getBaseUnit(), request.openingStock(), minimum);
             setTracking(ingredient, true);
-            return Optional.of(response(item, detailsResolver.fromIngredient(ingredient)));
+            return invalidateAfterMutation(businessId, Optional.of(response(item, detailsResolver.fromIngredient(ingredient))));
         }
 
         InventoryItem item = existing.orElseThrow();
@@ -159,7 +159,7 @@ public class InventoryServiceImpl implements InventoryService {
                 throw new BusinessException(
                         "Tracking is already enabled. Use stock adjustment or minimum-stock update");
             }
-            return Optional.of(response(item, detailsResolver.fromIngredient(ingredient)));
+            return invalidateAfterMutation(businessId, Optional.of(response(item, detailsResolver.fromIngredient(ingredient))));
         }
 
         if (request.openingStock() == null) {
@@ -173,7 +173,7 @@ public class InventoryServiceImpl implements InventoryService {
         }
         InventoryItem saved = inventoryRepository.saveAndFlush(item);
         setTracking(ingredient, true);
-        return Optional.of(response(saved, detailsResolver.fromIngredient(ingredient)));
+        return invalidateAfterMutation(businessId, Optional.of(response(saved, detailsResolver.fromIngredient(ingredient))));
     }
 
     // 3. Correct stock at the existing weighted-average cost.
@@ -195,8 +195,8 @@ public class InventoryServiceImpl implements InventoryService {
                         : calculationEngine.calculateAdjustmentOut(
                                 item.getCurrentQuantity(), item.getAverageUnitCost(), quantity, item.getBaseUnit()));
 
-        return response(applyMovement(item, calculation, request.movementType(),
-                request.reason().strip()), details);
+        return invalidateAfterMutation(businessId, response(applyMovement(item, calculation, request.movementType(),
+                request.reason().strip()), details));
     }
 
     // 4. Wastage and damage always deduct stock.
@@ -214,8 +214,8 @@ public class InventoryServiceImpl implements InventoryService {
                 calculationEngine.calculateStockOut(
                         item.getCurrentQuantity(), item.getAverageUnitCost(), quantity, item.getBaseUnit()));
 
-        return response(applyMovement(item, calculation, request.movementType(),
-                request.reason().strip()), details);
+        return invalidateAfterMutation(businessId, response(applyMovement(item, calculation, request.movementType(),
+                request.reason().strip()), details));
     }
 
     // 5. Changing a threshold is not a stock movement.
@@ -229,7 +229,12 @@ public class InventoryServiceImpl implements InventoryService {
         InventoryItem item = requireItem(businessId, inventoryItemId);
         Details details = requireOperationalItem(item);
         item.setMinimumStockLevel(normalize(request.minimumStockLevel(), item.getBaseUnit()));
-        return response(inventoryRepository.saveAndFlush(item), details);
+        return invalidateAfterMutation(businessId, response(inventoryRepository.saveAndFlush(item), details));
+    }
+
+    private <T> T invalidateAfterMutation(Long businessId, T result) {
+        inventoryCacheService.evictInventoryCaches(businessId);
+        return result;
     }
 
     // 6. Read one item: paused and archived historical items remain visible.
