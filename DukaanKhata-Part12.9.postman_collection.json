@@ -1,0 +1,549 @@
+{
+  "info": {
+    "name": "Dukaan Khata - Part 12.9 Inventory API",
+    "description": "Use a disposable test business. Do not run the entire collection indiscriminately: write requests change stock. Use the same cookie jar; get CSRF before login and again after login. Set email/password in a private local environment; never export/share credentials or CSRF tokens. All sample IDs must be replaced with real test fixture IDs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "businessId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "ingredientId",
+      "value": "10",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "50",
+      "type": "string"
+    },
+    {
+      "key": "inventoryItemId",
+      "value": "20",
+      "type": "string"
+    },
+    {
+      "key": "movementId",
+      "value": "40",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Authentication - run in order",
+      "item": [
+        {
+          "name": "1 - Obtain CSRF before login",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/csrf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CSRF request succeeds\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const result = pm.response.json();",
+                  "  pm.environment.set(\"csrfToken\", result.data.token);",
+                  "  pm.environment.set(\"csrfHeader\", result.data.headerName);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 - Login with test owner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use local environment variables for credentials. Cookie jar must be enabled."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const email = pm.environment.get(\"email\");",
+                  "const password = pm.environment.get(\"password\");",
+                  "if (!email || !password) throw new Error(\"Set test email/password in the active private environment first.\");",
+                  "pm.request.body.update(JSON.stringify({email, password}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 - Obtain NEW CSRF after login",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/csrf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CSRF request succeeds\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const result = pm.response.json();",
+                  "  pm.environment.set(\"csrfToken\", result.data.token);",
+                  "  pm.environment.set(\"csrfHeader\", result.data.headerName);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Read-only requests",
+      "item": [
+        {
+          "name": "List inventory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items?page=0&size=10&sortBy=id&sortDirection=ASC"
+          }
+        },
+        {
+          "name": "Get item by inventory ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items/{{inventoryItemId}}"
+          }
+        },
+        {
+          "name": "Get ingredient inventory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/ingredients/{{ingredientId}}"
+          }
+        },
+        {
+          "name": "Get product inventory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Low stock",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/low-stock?page=0&size=10"
+          }
+        },
+        {
+          "name": "Out-of-stock items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items?outOfStockOnly=true&page=0&size=10"
+          }
+        },
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/summary"
+          }
+        },
+        {
+          "name": "Movement history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/movements?inventoryItemId={{inventoryItemId}}&page=0&size=10"
+          }
+        },
+        {
+          "name": "Movement by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/movements/{{movementId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Mutations - run individually on disposable test data only",
+      "item": [
+        {
+          "name": "Initialize milk - once only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemType\": \"INGREDIENT\",\n  \"ingredientId\": {{ingredientId}},\n  \"productId\": null,\n  \"openingStock\": {\n    \"quantity\": 5000,\n    \"totalCost\": 300,\n    \"ingredientPackageId\": null\n  },\n  \"minimumStockLevel\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Run only on a never-initialized disposable ML ingredient. Copy data.id to inventoryItemId."
+          }
+        },
+        {
+          "name": "Initialize piece product - once only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemType\": \"PRODUCT\",\n  \"ingredientId\": null,\n  \"productId\": {{productId}},\n  \"openingStock\": {\n    \"quantity\": 20,\n    \"totalCost\": 80,\n    \"ingredientPackageId\": null\n  },\n  \"minimumStockLevel\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Active QUANTITY_BASED product only."
+          }
+        },
+        {
+          "name": "Adjust IN - physical count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items/{{inventoryItemId}}/adjustments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movementType\": \"ADJUSTMENT_IN\",\n  \"quantity\": 500,\n  \"ingredientPackageId\": null,\n  \"reason\": \"Test physical count\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Adjust OUT - physical count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items/{{inventoryItemId}}/adjustments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movementType\": \"ADJUSTMENT_OUT\",\n  \"quantity\": 100,\n  \"ingredientPackageId\": null,\n  \"reason\": \"Test physical count\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record wastage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items/{{inventoryItemId}}/losses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movementType\": \"WASTAGE\",\n  \"quantity\": 250,\n  \"ingredientPackageId\": null,\n  \"reason\": \"Test milk spillage\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record damage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items/{{inventoryItemId}}/losses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movementType\": \"DAMAGE\",\n  \"quantity\": 100,\n  \"ingredientPackageId\": null,\n  \"reason\": \"Test damaged packaging\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change minimum stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/items/{{inventoryItemId}}/minimum-stock",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"minimumStockLevel\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pause tracking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/ingredients/{{ingredientId}}/tracking",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventoryTrackingEnabled\": false,\n  \"openingStock\": null,\n  \"minimumStockLevel\": null,\n  \"reason\": \"Test tracking pause\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Resume tracking - edit actual count and cost",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/ingredients/{{ingredientId}}/tracking",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventoryTrackingEnabled\": true,\n  \"openingStock\": {\n    \"quantity\": 4000,\n    \"totalCost\": 240,\n    \"ingredientPackageId\": null\n  },\n  \"minimumStockLevel\": 1000,\n  \"reason\": \"Test reconciliation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Illustrative values only. Match totalCost to actual quantity at retained average cost per Part 12.8."
+          }
+        }
+      ]
+    }
+  ]
+}

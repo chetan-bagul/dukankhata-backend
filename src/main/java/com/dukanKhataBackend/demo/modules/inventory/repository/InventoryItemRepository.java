@@ -13,6 +13,9 @@ import org.springframework.data.repository.query.Param;
 
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -124,8 +127,15 @@ public interface InventoryItemRepository
             WHERE i.businessId = :businessId
             AND i.currentQuantity <= i.minimumStockLevel
             AND (
-                i.itemType =
-                    com.dukanKhataBackend.demo.modules.inventory.enums.InventoryItemType.PRODUCT
+                EXISTS (
+                    SELECT p.id
+                    FROM Product p
+                    WHERE p.id = i.productId
+                    AND p.businessId = i.businessId
+                    AND p.active = true
+                    AND p.trackingType =
+                        com.dukanKhataBackend.demo.modules.product.enums.ProductTrackingType.QUANTITY_BASED
+                )
 
                 OR EXISTS (
                     SELECT ing.id
@@ -153,8 +163,15 @@ public interface InventoryItemRepository
             WHERE i.businessId = :businessId
             AND i.currentQuantity <= i.minimumStockLevel
             AND (
-                i.itemType =
-                    com.dukanKhataBackend.demo.modules.inventory.enums.InventoryItemType.PRODUCT
+                EXISTS (
+                    SELECT p.id
+                    FROM Product p
+                    WHERE p.id = i.productId
+                    AND p.businessId = i.businessId
+                    AND p.active = true
+                    AND p.trackingType =
+                        com.dukanKhataBackend.demo.modules.product.enums.ProductTrackingType.QUANTITY_BASED
+                )
 
                 OR EXISTS (
                     SELECT ing.id
@@ -181,8 +198,15 @@ public interface InventoryItemRepository
             WHERE i.businessId = :businessId
             AND i.currentQuantity = 0
             AND (
-                i.itemType =
-                    com.dukanKhataBackend.demo.modules.inventory.enums.InventoryItemType.PRODUCT
+                EXISTS (
+                    SELECT p.id
+                    FROM Product p
+                    WHERE p.id = i.productId
+                    AND p.businessId = i.businessId
+                    AND p.active = true
+                    AND p.trackingType =
+                        com.dukanKhataBackend.demo.modules.product.enums.ProductTrackingType.QUANTITY_BASED
+                )
 
                 OR EXISTS (
                     SELECT ing.id
@@ -217,8 +241,15 @@ public interface InventoryItemRepository
             FROM InventoryItem i
             WHERE i.businessId = :businessId
             AND (
-                i.itemType =
-                    com.dukanKhataBackend.demo.modules.inventory.enums.InventoryItemType.PRODUCT
+                EXISTS (
+                    SELECT p.id
+                    FROM Product p
+                    WHERE p.id = i.productId
+                    AND p.businessId = i.businessId
+                    AND p.active = true
+                    AND p.trackingType =
+                        com.dukanKhataBackend.demo.modules.product.enums.ProductTrackingType.QUANTITY_BASED
+                )
 
                 OR EXISTS (
                     SELECT ing.id
@@ -234,4 +265,67 @@ public interface InventoryItemRepository
             @Param("businessId") Long businessId
     );
 
+
+    // Batch lookup for movement history: never fetch another business's items.
+    List<InventoryItem> findAllByBusinessIdAndIdIn(
+            Long businessId, Collection<Long> ids);
+
+    // Filters are applied in the database BEFORE pagination.
+    @Query("""
+            SELECT i FROM InventoryItem i
+            WHERE i.businessId = :businessId
+            AND (:itemType IS NULL OR i.itemType = :itemType)
+            AND (:lowStockOnly = false OR i.currentQuantity <= i.minimumStockLevel)
+            AND (:outOfStockOnly = false OR i.currentQuantity = 0)
+            AND (
+                (:lowStockOnly = false AND :outOfStockOnly = false)
+                OR
+            """ + OPERATIONAL_ITEM + ")")
+    Page<InventoryItem> findFilteredInventory(
+            @Param("businessId") Long businessId,
+            @Param("itemType") InventoryItemType itemType,
+            @Param("lowStockOnly") boolean lowStockOnly,
+            @Param("outOfStockOnly") boolean outOfStockOnly,
+            Pageable pageable);
+
+    // One SQL statement provides a consistent operational summary.
+    @Query("""
+            SELECT i.itemType AS itemType,
+                   COUNT(i) AS itemCount,
+                   SUM(CASE WHEN i.currentQuantity <= i.minimumStockLevel THEN 1 ELSE 0 END) AS lowStockCount,
+                   SUM(CASE WHEN i.currentQuantity = 0 THEN 1 ELSE 0 END) AS outOfStockCount,
+                   SUM(i.currentQuantity * i.averageUnitCost) AS totalValue
+            FROM InventoryItem i
+            WHERE i.businessId = :businessId AND
+            """ + OPERATIONAL_ITEM + " GROUP BY i.itemType")
+    List<InventoryTotals> summarizeOperationalInventory(
+            @Param("businessId") Long businessId);
+
+    interface InventoryTotals {
+        InventoryItemType getItemType();
+        Long getItemCount();
+        Long getLowStockCount();
+        Long getOutOfStockCount();
+        BigDecimal getTotalValue();
+    }
+
+    String OPERATIONAL_ITEM = """
+            (
+                EXISTS (
+                    SELECT ing.id FROM Ingredient ing
+                    WHERE ing.id = i.ingredientId
+                    AND ing.businessId = i.businessId
+                    AND ing.active = true
+                    AND ing.inventoryTrackingEnabled = true
+                )
+                OR EXISTS (
+                    SELECT p.id FROM Product p
+                    WHERE p.id = i.productId
+                    AND p.businessId = i.businessId
+                    AND p.active = true
+                    AND p.trackingType =
+                        com.dukanKhataBackend.demo.modules.product.enums.ProductTrackingType.QUANTITY_BASED
+                )
+            )
+            """;
 }

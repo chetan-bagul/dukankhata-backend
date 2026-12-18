@@ -22,6 +22,8 @@ import com.dukanKhataBackend.demo.modules.ingredient.service.IngredientService;
 
 import com.dukanKhataBackend.demo.modules.recipe.repository.RecipeIngredientRepository;
 import com.dukanKhataBackend.demo.modules.recipe.security.RecipeBusinessAccess;
+import com.dukanKhataBackend.demo.modules.inventory.cache.InventoryCacheService;
+
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +50,8 @@ public class IngredientServiceImpl implements IngredientService {
     private final RecipeBusinessAccess businessAccess;
 
     private final IngredientCacheService ingredientCacheService;
+
+    private final InventoryCacheService inventoryCacheService;
 
 
     // =====================================================

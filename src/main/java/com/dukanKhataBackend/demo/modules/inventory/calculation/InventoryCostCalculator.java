@@ -10,7 +10,7 @@ import java.util.Objects;
 @Component
 public class InventoryCostCalculator {
 
-    public static final int UNIT_COST_PRECISION = 18;
+    public static final int UNIT_COST_PRECISION = 20;
 
     public static final int UNIT_COST_SCALE = 8;
 

@@ -2,11 +2,8 @@ package com.dukanKhataBackend.demo;
 
 import com.dukanKhataBackend.demo.common.exception.GlobalExceptionHandler;
 import com.dukanKhataBackend.demo.common.util.CurrentUserUtil;
-import com.dukanKhataBackend.demo.config.AuthenticationConfig;
+import com.dukanKhataBackend.demo.config.*;
 import com.dukanKhataBackend.demo.config.CacheActivationConfig;
-import com.dukanKhataBackend.demo.config.PasswordConfig;
-import com.dukanKhataBackend.demo.config.SecurityConfig;
-import com.dukanKhataBackend.demo.config.SessionConfig;
 import com.dukanKhataBackend.demo.modules.auth.controller.AuthController;
 import com.dukanKhataBackend.demo.modules.auth.service.AuthService;
 import com.dukanKhataBackend.demo.modules.auth.service.SessionAuthService;

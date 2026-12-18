@@ -1,0 +1,32 @@
+[
+  {
+    "path": "src/main/java/com/dukanKhataBackend/demo/modules/inventory/service/impl/InventoryServiceImpl.java",
+    "originalSha256": "6249613f150468c41d4eaebd09e9820ddcb6678aedbb77cb5e2d34270ebb9ea8",
+    "updatedSha256": "92fb20444bfb8ac5ada65215853cd4da9b1d242f3ae4aa6eb679a1547d7b74ac"
+  },
+  {
+    "path": "src/main/java/com/dukanKhataBackend/demo/modules/inventory/service/InventoryItemDetailsResolver.java",
+    "originalSha256": "835698b681d9d80eee89f5f566843ddd90c4f81c74ffe4b82dc76b2b71ae8621",
+    "updatedSha256": "4acdc0418a07e462fe243f8fa6c694194c173fcbc22e789bf2700f1d9fe04ff9"
+  },
+  {
+    "path": "src/main/java/com/dukanKhataBackend/demo/modules/inventory/repository/InventoryItemRepository.java",
+    "originalSha256": "0f091bc3bf9e7718f5a350996fc02a72ef10faaaf6ff8e16f99afc1c43fdabcf",
+    "updatedSha256": "ae2f0f0800eb9ae81c2c79bb2b9878b8c382b3f592288f0a04ec21194425747f"
+  },
+  {
+    "path": "src/main/java/com/dukanKhataBackend/demo/modules/inventory/calculation/InventoryCostCalculator.java",
+    "originalSha256": "6e3f8b255d60328d45cb8f9eefadaf5750d1ac896110f8d08fab9293a18c707b",
+    "updatedSha256": "ed3102e3250992c0fe4293983a54a402f56441f209e2b86f56c8d7830610aeb3"
+  },
+  {
+    "path": "src/test/java/com/dukanKhataBackend/demo/modules/inventory/service/impl/InventoryServiceImplTest.java",
+    "originalSha256": null,
+    "updatedSha256": "8448d284739ffa48e44fe7f4c9554810733b45902baf6495bda6f7df7c0a5cae"
+  },
+  {
+    "path": "src/test/java/com/dukanKhataBackend/demo/Part12InventoryIntegrationTest.java",
+    "originalSha256": null,
+    "updatedSha256": "a2bbed30ed274b76e3cc11cb1a2bf8cbeb39c8d7143ad53f5e4181922ff262a9"
+  }
+]
