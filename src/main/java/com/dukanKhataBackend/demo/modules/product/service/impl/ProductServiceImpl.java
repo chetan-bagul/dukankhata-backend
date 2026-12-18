@@ -1,0 +1,346 @@
+
+package com.dukanKhataBackend.demo.modules.product.service.impl;
+
+import com.dukanKhataBackend.demo.modules.recipe.cache.RecipeCacheService;
+import com.dukanKhataBackend.demo.modules.recipe.repository.ProductRecipeRepository;
+import com.dukanKhataBackend.demo.common.exception.BusinessException;
+import com.dukanKhataBackend.demo.common.exception.DuplicateResourceException;
+import com.dukanKhataBackend.demo.common.exception.ResourceNotFoundException;
+
+import com.dukanKhataBackend.demo.modules.business.entity.Business;
+import com.dukanKhataBackend.demo.modules.business.service.BusinessService;
+
+import com.dukanKhataBackend.demo.modules.product.dto.request.CreateProductRequest;
+import com.dukanKhataBackend.demo.modules.product.dto.request.UpdateProductRequest;
+import com.dukanKhataBackend.demo.modules.product.dto.response.ProductResponse;
+import com.dukanKhataBackend.demo.modules.product.entity.Product;
+import com.dukanKhataBackend.demo.modules.product.enums.ProductTrackingType;
+import com.dukanKhataBackend.demo.modules.product.mapper.ProductMapper;
+import com.dukanKhataBackend.demo.modules.product.repository.ProductRepository;
+import com.dukanKhataBackend.demo.modules.product.service.ProductService;
+import com.dukanKhataBackend.demo.modules.product.cache.ProductCacheService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductServiceImpl implements ProductService {
+
+    private final ProductRepository productRepository;
+
+    private final ProductMapper productMapper;
+
+    private final BusinessService businessService;
+
+    private final ProductCacheService productCacheService;
+
+    private final RecipeCacheService recipeCacheService;
+
+    private final ProductRecipeRepository productRecipeRepository;
+
+
+
+    // 1. Create a new product
+    @Override
+    @Transactional
+    public ProductResponse createProduct(
+            Long businessId,
+            CreateProductRequest request
+    ) {
+
+        requireActiveOwnedBusiness(businessId);
+
+        String normalizedName = request.name().strip();
+
+        if (productRepository
+                .existsByBusinessIdAndNormalizedName(
+                        businessId,
+                        normalizedName
+                )) {
+
+            throw new DuplicateResourceException(
+                    "Product name already exists in this business"
+            );
+
+        }
+
+        Product product = productMapper.toEntity(
+                request,
+                businessId
+        );
+
+        Product savedProduct =
+                productRepository.saveAndFlush(product);
+
+        // Invalidate the old product list
+        productCacheService.evictProductList(
+                businessId
+        );
+
+        log.debug(
+                "Product persisted: businessId={}, productId={}",
+                businessId,
+                savedProduct.getId()
+        );
+
+        return productMapper.toResponse(savedProduct);
+
+    }
+
+
+    // 2. Retrieve products with optional filters
+    @Override
+    public List<ProductResponse> getAllProducts(
+            Long businessId,
+            ProductTrackingType trackingType,
+            Boolean active
+    ) {
+
+        // Always validate ownership before cache access
+        businessService.requireOwnedBusiness(businessId);
+
+        List<ProductResponse> products =
+                productCacheService.getProducts(businessId);
+
+        // Apply filters to the cached product list
+        return products.stream()
+
+                .filter(product ->
+                        trackingType == null
+                                || product.trackingType() == trackingType
+                )
+
+                .filter(product ->
+                        active == null
+                                || product.active() == active
+                )
+
+                .toList();
+
+    }
+
+
+    // 3. Retrieve a specific product
+    @Override
+    public ProductResponse getProductById(
+            Long businessId,
+            Long productId
+    ) {
+
+        // Validate business ownership before cache access
+        businessService.requireOwnedBusiness(businessId);
+
+        return productCacheService.getProductDetails(
+                businessId,
+                productId
+        );
+
+    }
+
+
+    // 4. Update an existing product
+    @Override
+    @Transactional
+    public ProductResponse updateProduct(
+            Long businessId,
+            Long productId,
+            UpdateProductRequest request
+    ) {
+
+        requireActiveOwnedBusiness(businessId);
+
+        Product product = requireProduct(
+                businessId,
+                productId
+        );
+
+        if (!product.isActive()) {
+
+            throw new BusinessException(
+                    "Restore the archived product before updating it"
+            );
+
+        }
+
+        String normalizedName = request.name().strip();
+
+        if (productRepository
+                .existsByBusinessIdAndNormalizedNameExcludingProduct(
+                        businessId,
+                        normalizedName,
+                        productId
+                )) {
+
+            throw new DuplicateResourceException(
+                    "Product name already exists in this business"
+            );
+
+        }
+
+        boolean recipeMetadataChanged = !product.getName().equals(normalizedName)
+                || !product.getSellingUnit().equals(request.sellingUnit().strip())
+                || product.getSellingPrice().compareTo(request.sellingPrice()) != 0;
+        productMapper.updateEntity(
+                product,
+                request
+        );
+
+        Product updatedProduct =
+                productRepository.saveAndFlush(product);
+
+        // Invalidate list and individual product details
+        productCacheService.evictProductCaches(
+                businessId,
+                productId
+        );
+
+        if (recipeMetadataChanged) {
+            recipeCacheService.evictProductRecipes(businessId, productId);
+            productRecipeRepository.findIdsByBusinessAndProduct(businessId, productId)
+                    .forEach(recipeId -> recipeCacheService.evictRecipeDetails(businessId, productId, recipeId));
+        }
+
+        log.debug(
+                "Product update flushed: businessId={}, productId={}",
+                businessId,
+                productId
+        );
+
+        return productMapper.toResponse(updatedProduct);
+
+    }
+
+
+    // 5. Archive a product
+    @Override
+    @Transactional
+    public ProductResponse archiveProduct(
+            Long businessId,
+            Long productId
+    ) {
+
+        requireActiveOwnedBusiness(businessId);
+
+        Product product = requireProduct(
+                businessId,
+                productId
+        );
+
+        if (!product.isActive()) {
+
+            return productMapper.toResponse(product);
+
+        }
+
+        product.setActive(false);
+
+        Product archivedProduct =
+                productRepository.saveAndFlush(product);
+
+        // Remove outdated product caches
+        productCacheService.evictProductCaches(
+                businessId,
+                productId
+        );
+
+        log.debug(
+                "Product archive flushed: businessId={}, productId={}",
+                businessId,
+                productId
+        );
+
+        return productMapper.toResponse(archivedProduct);
+
+    }
+
+
+    // 6. Restore an archived product
+    @Override
+    @Transactional
+    public ProductResponse restoreProduct(
+            Long businessId,
+            Long productId
+    ) {
+
+        requireActiveOwnedBusiness(businessId);
+
+        Product product = requireProduct(
+                businessId,
+                productId
+        );
+
+        if (product.isActive()) {
+
+            return productMapper.toResponse(product);
+
+        }
+
+        product.setActive(true);
+
+        Product restoredProduct =
+                productRepository.saveAndFlush(product);
+
+        // Remove outdated product caches
+        productCacheService.evictProductCaches(
+                businessId,
+                productId
+        );
+
+        log.debug(
+                "Product restore flushed: businessId={}, productId={}",
+                businessId,
+                productId
+        );
+
+        return productMapper.toResponse(restoredProduct);
+
+    }
+
+
+    // Find the product inside the specified business
+    private Product requireProduct(
+            Long businessId,
+            Long productId
+    ) {
+
+        return productRepository
+                .findByIdAndBusinessId(
+                        productId,
+                        businessId
+                )
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product not found"
+                        )
+                );
+
+    }
+
+
+    // Validate business ownership and active status
+    private void requireActiveOwnedBusiness(
+            Long businessId
+    ) {
+
+        Business business =
+                businessService.requireOwnedBusiness(businessId);
+
+        if (!business.isActive()) {
+
+            throw new BusinessException(
+                    "Business is not active"
+            );
+
+        }
+
+    }
+
+}

@@ -1,0 +1,4 @@
+﻿"TestClass","Total","Passed","Failures","Errors","Skipped","Time"
+"RecipeCacheServiceTest","10","10","0","0","0","2.133"
+"RecipeCalculationServiceTest","12","12","0","0","0","0.046"
+"RecipeServiceImplTest","15","15","0","0","0","0.658"

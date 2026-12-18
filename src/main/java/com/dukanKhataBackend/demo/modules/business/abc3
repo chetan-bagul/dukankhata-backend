@@ -1,0 +1,4 @@
+$env:REDIS_HOST = "your-redis-host"
+$env:REDIS_PORT = "your-redis-port"
+$env:REDIS_USERNAME = "default"
+$env:REDIS_SSL = "true"

@@ -1,0 +1,96 @@
+{
+  "name": "Dukaan Khata Ingredient Package Verification",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "businessId",
+      "value": "1",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "ingredientId",
+      "value": "66",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "existingPackageId",
+      "value": "41",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "testPackageId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "testPackageName",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "csrfToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "csrfHeaderName",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "ownerAEmail",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "ownerAPassword",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "ownerBEmail",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "ownerBPassword",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "otherIngredientId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "archivedIngredientId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "archivedPackageId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

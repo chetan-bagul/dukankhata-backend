@@ -1,0 +1,4136 @@
+{
+  "runner": "Newman",
+  "scope": "Disposable PostgreSQL and Redis",
+  "requests": 73,
+  "assertions": {
+    "total": 226,
+    "pending": 0,
+    "failed": 0
+  },
+  "failures": 0,
+  "packageId": 9,
+  "fixtureRequests": 19,
+  "additionalRequests": 0,
+  "scenarios": [
+    {
+      "testId": "A01",
+      "name": "Initial CSRF",
+      "method": "GET",
+      "endpoint": "/api/v1/auth/csrf",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:11.935Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "CSRF header and token",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "A02",
+      "name": "Login",
+      "method": "POST",
+      "endpoint": "/api/v1/auth/login",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:12.374Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Owner identity and session timeout",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "A03",
+      "name": "Refresh CSRF",
+      "method": "GET",
+      "endpoint": "/api/v1/auth/csrf",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:12.479Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "CSRF header and token",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "A04",
+      "name": "Check business ownership",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:12.603Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Business ownership",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "A05",
+      "name": "Read parent ingredient",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:12.699Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Parent identity and state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "A06",
+      "name": "Read existing package",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{existingPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:12.830Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Existing package scope",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P00",
+      "name": "Prime list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Prime list",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:13.101Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List shape",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P01",
+      "name": "Create temporary package",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 201",
+      "actual": "HTTP 201",
+      "httpStatus": 201,
+      "cacheBehavior": "Create evicts list",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:13.727Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P02",
+      "name": "Read list after create",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "List miss repopulates",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:14.371Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P03",
+      "name": "Read list again",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "List hit",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:15.360Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Identical cached list",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P04",
+      "name": "Active filter",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Active filter shares list",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:16.062Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P05",
+      "name": "Archived filter",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Archived filter shares list",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:16.643Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P06",
+      "name": "Package details",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Details miss populates",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:17.330Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P07",
+      "name": "Package details again",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Details hit",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:18.308Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N01",
+      "name": "Duplicate name",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409",
+      "httpStatus": 409,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:18.874Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N02",
+      "name": "Duplicate casing",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409",
+      "httpStatus": 409,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:18.978Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N03",
+      "name": "Duplicate whitespace",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409",
+      "httpStatus": 409,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.089Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N04",
+      "name": "Empty name",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.175Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N05",
+      "name": "Blank name",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.260Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N06",
+      "name": "Missing name",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.359Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N07",
+      "name": "Name over 100 characters",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.468Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N08",
+      "name": "Missing quantity",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.582Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N09",
+      "name": "Zero quantity",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.671Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N10",
+      "name": "Negative quantity",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.763Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N11",
+      "name": "Wrong quantity type",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.854Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N12",
+      "name": "Quantity precision",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:19.965Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N13",
+      "name": "Missing business",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/9223372036854775807/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.079Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N14",
+      "name": "Missing ingredient",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/9223372036854775807/packages",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.186Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N15",
+      "name": "Missing package",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/9223372036854775807",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.300Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N16",
+      "name": "Negative business ID",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/-1/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.413Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N17",
+      "name": "Negative ingredient ID",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/-1/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.492Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N18",
+      "name": "Negative package ID",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/-1",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.586Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N19",
+      "name": "Package under another ingredient",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{otherIngredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.692Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N-ID-businessId",
+      "name": "Non-numeric businessId",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/invalid/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.794Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N-ID-ingredientId",
+      "name": "Non-numeric ingredientId",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/invalid/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.879Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N-ID-packageId",
+      "name": "Non-numeric packageId",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/invalid",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:20.977Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N24",
+      "name": "Missing cookie",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 401",
+      "actual": "HTTP 401",
+      "httpStatus": 401,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:21.074Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N25",
+      "name": "Invalid cookie",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 401",
+      "actual": "HTTP 401",
+      "httpStatus": 401,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:21.167Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N26",
+      "name": "Missing CSRF",
+      "method": "PUT",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "httpStatus": 403,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:21.263Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N27",
+      "name": "Invalid CSRF",
+      "method": "PUT",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "httpStatus": 403,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:21.355Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N29",
+      "name": "Malformed JSON",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:21.437Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N30",
+      "name": "Unsupported method",
+      "method": "DELETE",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 405",
+      "actual": "HTTP 405",
+      "httpStatus": 405,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:21.531Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P08",
+      "name": "Update temporary package",
+      "method": "PUT",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Update evicts list and details",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:21.863Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P09",
+      "name": "Read updated list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:22.158Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        },
+        {
+          "name": "Updated list quantity",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P10",
+      "name": "Read updated details",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Updated values cached",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:22.425Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "C01",
+      "name": "Invalid update",
+      "method": "PUT",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "Invalid update preserves both values",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:23.007Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P11",
+      "name": "Archive package",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Archive evicts list and details",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:23.590Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P12",
+      "name": "Read archived details",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:23.919Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P13",
+      "name": "Archived absent from active list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:24.003Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P14",
+      "name": "Archived present in archived list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:24.107Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P15",
+      "name": "Archived present in unfiltered list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Archived values cached",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:24.443Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P16",
+      "name": "Archive again",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Repeat archive preserves both",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:25.004Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N20",
+      "name": "Update archived package",
+      "method": "PUT",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:25.319Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N21",
+      "name": "Create under archived parent",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{archivedIngredientId}}/packages",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:25.409Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N22",
+      "name": "Restore under archived parent",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{archivedIngredientId}}/packages/{{archivedPackageId}}/restore",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "httpStatus": 400,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:25.516Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P17",
+      "name": "Restore package",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Restore evicts list and details",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:25.869Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P18",
+      "name": "Read restored details",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:26.234Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P19",
+      "name": "Restored present in active list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:26.331Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P20",
+      "name": "Restored absent from archive list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Restored values cached",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:26.682Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "List membership and filter",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P21",
+      "name": "Restore again",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Repeat restore preserves both",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:27.354Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N23",
+      "name": "Duplicate on update",
+      "method": "PUT",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409",
+      "httpStatus": 409,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:27.852Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "B01",
+      "name": "Initial CSRF",
+      "method": "GET",
+      "endpoint": "/api/v1/auth/csrf",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:27.910Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "CSRF header and token",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "B02",
+      "name": "Login",
+      "method": "POST",
+      "endpoint": "/api/v1/auth/login",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:28.391Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Owner identity and session timeout",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "B03",
+      "name": "Refresh CSRF",
+      "method": "GET",
+      "endpoint": "/api/v1/auth/csrf",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:28.493Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "CSRF header and token",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "B04",
+      "name": "Check business ownership",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:28.611Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Business ownership",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N28-list",
+      "name": "Reject Owner B list",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:28.688Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        },
+        {
+          "name": "No resource disclosed",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N28-details",
+      "name": "Reject Owner B details",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:28.787Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        },
+        {
+          "name": "No resource disclosed",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N28-create",
+      "name": "Reject Owner B create",
+      "method": "POST",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:28.900Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        },
+        {
+          "name": "No resource disclosed",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N28-update",
+      "name": "Reject Owner B update",
+      "method": "PUT",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:29.006Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        },
+        {
+          "name": "No resource disclosed",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N28-archive",
+      "name": "Reject Owner B archive",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:29.112Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        },
+        {
+          "name": "No resource disclosed",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "N28-restore",
+      "name": "Reject Owner B restore",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "httpStatus": 404,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:29.191Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Error message",
+          "passed": true
+        },
+        {
+          "name": "No resource disclosed",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "P22",
+      "name": "Read after ownership checks",
+      "method": "GET",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "Ownership probes preserve cached values",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:29.275Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Package fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "testId": "Z01",
+      "name": "Archive temporary package only",
+      "method": "PATCH",
+      "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "httpStatus": 200,
+      "cacheBehavior": "",
+      "status": "PASSED",
+      "reason": "",
+      "timestamp": "2026-12-10T16:29:29.920Z",
+      "assertions": [
+        {
+          "name": "HTTP status",
+          "passed": true
+        },
+        {
+          "name": "API response envelope",
+          "passed": true
+        },
+        {
+          "name": "Temporary package archived",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "live": {
+    "runner": "Newman",
+    "scope": "Existing localhost environment",
+    "requests": 73,
+    "assertions": {
+      "total": 226,
+      "pending": 0,
+      "failed": 0
+    },
+    "failures": 0,
+    "packageId": 47,
+    "fixtureRequests": 11,
+    "additionalRequests": 6,
+    "scenarios": [
+      {
+        "testId": "A01",
+        "name": "Initial CSRF",
+        "method": "GET",
+        "endpoint": "/api/v1/auth/csrf",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:51.549Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "CSRF header and token",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "A02",
+        "name": "Login",
+        "method": "POST",
+        "endpoint": "/api/v1/auth/login",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:52.227Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Owner identity and session timeout",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "A03",
+        "name": "Refresh CSRF",
+        "method": "GET",
+        "endpoint": "/api/v1/auth/csrf",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:52.326Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "CSRF header and token",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "A04",
+        "name": "Check business ownership",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:52.510Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Business ownership",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "A05",
+        "name": "Read parent ingredient",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:52.730Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Parent identity and state",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "A06",
+        "name": "Read existing package",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{existingPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:52.966Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Existing package scope",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P00",
+        "name": "Prime list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Prime list",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:53.534Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P01",
+        "name": "Create temporary package",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 201",
+        "actual": "HTTP 201",
+        "httpStatus": 201,
+        "cacheBehavior": "Create evicts list",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:54.561Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P02",
+        "name": "Read list after create",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "List miss repopulates",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:55.429Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P03",
+        "name": "Read list again",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "List hit",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:56.548Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Identical cached list",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P04",
+        "name": "Active filter",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Active filter shares list",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:57.650Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P05",
+        "name": "Archived filter",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Archived filter shares list",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:58.560Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P06",
+        "name": "Package details",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Details miss populates",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:35:59.564Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P07",
+        "name": "Package details again",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Details hit",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:00.678Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N01",
+        "name": "Duplicate name",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 409",
+        "actual": "HTTP 409",
+        "httpStatus": 409,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:01.425Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N02",
+        "name": "Duplicate casing",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 409",
+        "actual": "HTTP 409",
+        "httpStatus": 409,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:01.819Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N03",
+        "name": "Duplicate whitespace",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 409",
+        "actual": "HTTP 409",
+        "httpStatus": 409,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.129Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N04",
+        "name": "Empty name",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.223Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N05",
+        "name": "Blank name",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.319Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N06",
+        "name": "Missing name",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.418Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N07",
+        "name": "Name over 100 characters",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.529Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N08",
+        "name": "Missing quantity",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.640Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N09",
+        "name": "Zero quantity",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.748Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N10",
+        "name": "Negative quantity",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.840Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N11",
+        "name": "Wrong quantity type",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:02.928Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N12",
+        "name": "Quantity precision",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:03.028Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N13",
+        "name": "Missing business",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/9223372036854775807/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:03.390Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N14",
+        "name": "Missing ingredient",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/9223372036854775807/packages",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:03.681Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N15",
+        "name": "Missing package",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/9223372036854775807",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.056Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N16",
+        "name": "Negative business ID",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/-1/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.170Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N17",
+        "name": "Negative ingredient ID",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/-1/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.255Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N18",
+        "name": "Negative package ID",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/-1",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.346Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N19",
+        "name": "Package under another ingredient",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{otherIngredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.691Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N-ID-businessId",
+        "name": "Non-numeric businessId",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/invalid/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.785Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N-ID-ingredientId",
+        "name": "Non-numeric ingredientId",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/invalid/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.861Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N-ID-packageId",
+        "name": "Non-numeric packageId",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/invalid",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:04.954Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N24",
+        "name": "Missing cookie",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 401",
+        "actual": "HTTP 401",
+        "httpStatus": 401,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:05.026Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N25",
+        "name": "Invalid cookie",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 401",
+        "actual": "HTTP 401",
+        "httpStatus": 401,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:05.104Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N26",
+        "name": "Missing CSRF",
+        "method": "PUT",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 403",
+        "actual": "HTTP 403",
+        "httpStatus": 403,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:05.188Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N27",
+        "name": "Invalid CSRF",
+        "method": "PUT",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 403",
+        "actual": "HTTP 403",
+        "httpStatus": 403,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:05.281Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N29",
+        "name": "Malformed JSON",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:05.363Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N30",
+        "name": "Unsupported method",
+        "method": "DELETE",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 405",
+        "actual": "HTTP 405",
+        "httpStatus": 405,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:05.460Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P08",
+        "name": "Update temporary package",
+        "method": "PUT",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Update evicts list and details",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:06.592Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P09",
+        "name": "Read updated list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:07.231Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          },
+          {
+            "name": "Updated list quantity",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P10",
+        "name": "Read updated details",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Updated values cached",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:07.891Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "C01",
+        "name": "Invalid update",
+        "method": "PUT",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "Invalid update preserves both values",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:08.436Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P11",
+        "name": "Archive package",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Archive evicts list and details",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:09.342Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P12",
+        "name": "Read archived details",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:09.980Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P13",
+        "name": "Archived absent from active list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:10.330Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P14",
+        "name": "Archived present in archived list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:10.568Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P15",
+        "name": "Archived present in unfiltered list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Archived values cached",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:11.221Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P16",
+        "name": "Archive again",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Repeat archive preserves both",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:12.095Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N20",
+        "name": "Update archived package",
+        "method": "PUT",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:12.736Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N21",
+        "name": "Create under archived parent",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{archivedIngredientId}}/packages",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:13.062Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N22",
+        "name": "Restore under archived parent",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{archivedIngredientId}}/packages/{{archivedPackageId}}/restore",
+        "expected": "HTTP 400",
+        "actual": "HTTP 400",
+        "httpStatus": 400,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:13.331Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P17",
+        "name": "Restore package",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Restore evicts list and details",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:13.978Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P18",
+        "name": "Read restored details",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:14.601Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P19",
+        "name": "Restored present in active list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:14.910Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P20",
+        "name": "Restored absent from archive list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Restored values cached",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:15.389Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "List membership and filter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P21",
+        "name": "Restore again",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Repeat restore preserves both",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:16.287Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N23",
+        "name": "Duplicate on update",
+        "method": "PUT",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 409",
+        "actual": "HTTP 409",
+        "httpStatus": 409,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:16.967Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "B01",
+        "name": "Initial CSRF",
+        "method": "GET",
+        "endpoint": "/api/v1/auth/csrf",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:17.054Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "CSRF header and token",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "B02",
+        "name": "Login",
+        "method": "POST",
+        "endpoint": "/api/v1/auth/login",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:17.668Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Owner identity and session timeout",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "B03",
+        "name": "Refresh CSRF",
+        "method": "GET",
+        "endpoint": "/api/v1/auth/csrf",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:17.763Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "CSRF header and token",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "B04",
+        "name": "Check business ownership",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:17.981Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Business ownership",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N28-list",
+        "name": "Reject Owner B list",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:18.200Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          },
+          {
+            "name": "No resource disclosed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N28-details",
+        "name": "Reject Owner B details",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:18.518Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          },
+          {
+            "name": "No resource disclosed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N28-create",
+        "name": "Reject Owner B create",
+        "method": "POST",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:18.838Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          },
+          {
+            "name": "No resource disclosed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N28-update",
+        "name": "Reject Owner B update",
+        "method": "PUT",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:19.183Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          },
+          {
+            "name": "No resource disclosed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N28-archive",
+        "name": "Reject Owner B archive",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:19.483Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          },
+          {
+            "name": "No resource disclosed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "N28-restore",
+        "name": "Reject Owner B restore",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+        "expected": "HTTP 404",
+        "actual": "HTTP 404",
+        "httpStatus": 404,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:19.800Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Error message",
+            "passed": true
+          },
+          {
+            "name": "No resource disclosed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "P22",
+        "name": "Read after ownership checks",
+        "method": "GET",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "Ownership probes preserve cached values",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:20.168Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Package fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "testId": "Z01",
+        "name": "Archive temporary package only",
+        "method": "PATCH",
+        "endpoint": "/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "expected": "HTTP 200",
+        "actual": "HTTP 200",
+        "httpStatus": 200,
+        "cacheBehavior": "",
+        "status": "PASSED",
+        "reason": "",
+        "timestamp": "2026-12-10T16:36:20.791Z",
+        "assertions": [
+          {
+            "name": "HTTP status",
+            "passed": true
+          },
+          {
+            "name": "API response envelope",
+            "passed": true
+          },
+          {
+            "name": "Temporary package archived",
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "readOnlyAudit": {
+      "packageId": 47,
+      "fixtureIngredientId": 69,
+      "fixturePackageId": 46,
+      "scenarios": [
+        {
+          "testId": "AUD-01",
+          "name": "CSRF token available",
+          "method": "GET",
+          "endpoint": "/api/v1/auth/csrf",
+          "expected": "HTTP 200 and CSRF token available",
+          "actual": "HTTP 200",
+          "httpStatus": 200,
+          "status": "PASSED",
+          "reason": "",
+          "timestamp": "2026-12-10T16:41:26+00:00",
+          "assertions": 3,
+          "failedAssertions": 0
+        },
+        {
+          "testId": "AUD-02",
+          "name": "Owner A authenticated",
+          "method": "POST",
+          "endpoint": "/api/v1/auth/login",
+          "expected": "HTTP 200 and Owner A authenticated",
+          "actual": "HTTP 200",
+          "httpStatus": 200,
+          "status": "PASSED",
+          "reason": "",
+          "timestamp": "2026-12-10T16:41:27+00:00",
+          "assertions": 3,
+          "failedAssertions": 0
+        },
+        {
+          "testId": "AUD-03",
+          "name": "Post-login CSRF session retained",
+          "method": "GET",
+          "endpoint": "/api/v1/auth/csrf",
+          "expected": "HTTP 200 and Post-login CSRF session retained",
+          "actual": "HTTP 200",
+          "httpStatus": 200,
+          "status": "PASSED",
+          "reason": "",
+          "timestamp": "2026-12-10T16:41:27+00:00",
+          "assertions": 3,
+          "failedAssertions": 0
+        },
+        {
+          "testId": "AUD-04",
+          "name": "Refilled list matches cleanup and ownership expectations",
+          "method": "GET",
+          "endpoint": "/api/v1/businesses/1/ingredients/66/packages",
+          "expected": "HTTP 200 and Refilled list matches cleanup and ownership expectations",
+          "actual": "HTTP 200",
+          "httpStatus": 200,
+          "status": "PASSED",
+          "reason": "",
+          "timestamp": "2026-12-10T16:41:27+00:00",
+          "assertions": 5,
+          "failedAssertions": 0
+        },
+        {
+          "testId": "AUD-05",
+          "name": "Disposable parent restored",
+          "method": "GET",
+          "endpoint": "/api/v1/businesses/1/ingredients",
+          "expected": "HTTP 200 and Disposable parent restored",
+          "actual": "HTTP 200",
+          "httpStatus": 200,
+          "status": "PASSED",
+          "reason": "",
+          "timestamp": "2026-12-10T16:41:27+00:00",
+          "assertions": 3,
+          "failedAssertions": 0
+        },
+        {
+          "testId": "AUD-06",
+          "name": "Disposable child remains archived",
+          "method": "GET",
+          "endpoint": "/api/v1/businesses/1/ingredients/69/packages",
+          "expected": "HTTP 200 and Disposable child remains archived",
+          "actual": "HTTP 200",
+          "httpStatus": 200,
+          "status": "PASSED",
+          "reason": "",
+          "timestamp": "2026-12-10T16:41:28+00:00",
+          "assertions": 3,
+          "failedAssertions": 0
+        }
+      ],
+      "runner": "Python urllib",
+      "requests": 6,
+      "assertions": 20,
+      "failedAssertions": 0
+    }
+  },
+  "verificationTotals": {
+    "httpRequests": 194,
+    "collectionRequests": 146,
+    "fixtureRequests": 30,
+    "expirationRequests": 12,
+    "readOnlyAuditRequests": 6,
+    "newmanAssertions": 452,
+    "readOnlyAuditAssertions": 20,
+    "failedAssertions": 0,
+    "blockedScenarios": 0
+  }
+}

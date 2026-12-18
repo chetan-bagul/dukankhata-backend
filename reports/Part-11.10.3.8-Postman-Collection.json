@@ -1,0 +1,3201 @@
+{
+  "info": {
+    "name": "Dukaan Khata - Part 11.10.3 Ingredient Package API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order. Separate run-local cookie jars are maintained for each owner. Optional fixture IDs are for disposable or read-only checks. The cleanup request archives only the generated package."
+  },
+  "item": [
+    {
+      "name": "A01 Initial CSRF",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/csrf",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.variables.set('fixture','');pm.variables.set('testPackageId','');pm.variables.set('testPackageName','Redis verification ' + Date.now() + '-' + Math.random().toString(36).slice(2));pm.variables.set('updatedName',pm.variables.get('testPackageName')+' updated');pm.variables.set('upperName',pm.variables.get('testPackageName').toUpperCase());pm.test(\"CSRF header and token\", () => {pm.expect(data.headerName).to.be.a('string');pm.expect(data.token).to.be.a('string');});pm.variables.set('headerA',data.headerName);pm.variables.set('tokenA',data.token); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A02 Login",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "description": "Expected HTTP 200.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{ownerAEmail}}\",\"password\":\"{{ownerAPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('tokenA') && pm.variables.get('ownerAEmail') && pm.variables.get('ownerAPassword'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Owner identity and session timeout\", () => {pm.expect(data.user.email).to.eql(pm.variables.get('ownerAEmail'));pm.expect(data.sessionTimeout).to.eql(1800);});if(data.user.email === pm.variables.get('ownerAEmail')){pm.variables.set('authenticatedA','yes');} }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A03 Refresh CSRF",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/csrf",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('authenticatedA'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"CSRF header and token\", () => {pm.expect(data.headerName).to.be.a('string');pm.expect(data.token).to.be.a('string');});pm.variables.set('headerA',data.headerName);pm.variables.set('tokenA',data.token); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A04 Check business ownership",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('authenticatedA'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Business ownership\", () => {pm.expect(data.some(b => b.id === Number(pm.variables.get('businessId')))).to.eql(true);});if (data.some(b => b.id === Number(pm.variables.get('businessId')))) {pm.variables.set('ownershipA','yes');} }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A05 Read parent ingredient",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('ownershipA'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Parent identity and state\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.active).to.eql(true);});if (data.active && data.id === Number(pm.variables.get('ingredientId')) && data.businessId === Number(pm.variables.get('businessId'))) {pm.variables.set('baseUnit',data.baseUnit);} }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A06 Read existing package",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{existingPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('baseUnit'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Existing package scope\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('existingPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));});if(data.id === Number(pm.variables.get('existingPackageId')) && data.businessId === Number(pm.variables.get('businessId')) && data.ingredientId === Number(pm.variables.get('ingredientId'))) {pm.variables.set('existingName',data.packageName);pm.variables.set('fixture','yes');} }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P00 Prime list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List shape\", () => {pm.expect(data).to.be.an('array');}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P01 Create temporary package",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 201.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(201);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 201 && envelope) { const data=envelope.data; if(data.id > 0 && data.packageName === pm.variables.get('testPackageName') && data.id !== Number(pm.variables.get('existingPackageId'))) {pm.variables.set('testPackageId',String(data.id));}pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('testPackageName'));pm.expect(Number(data.quantityPerPackage)).to.eql(50);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P02 Read list after create",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(true);});pm.variables.set('listSnapshot',JSON.stringify(data)); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P03 Read list again",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Identical cached list\", () => {pm.expect(data).to.eql(JSON.parse(pm.variables.get('listSnapshot')));}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P04 Active filter",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(true);pm.expect(data.every(p => p.active === true)).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P05 Archived filter",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(false);pm.expect(data.every(p => p.active === false)).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P06 Package details",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('testPackageName'));pm.expect(Number(data.quantityPerPackage)).to.eql(50);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P07 Package details again",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('testPackageName'));pm.expect(Number(data.quantityPerPackage)).to.eql(50);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N01 Duplicate name",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 409.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(409);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient package already exists\");});",
+              "if (pm.response.code === 409 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N02 Duplicate casing",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 409.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{upperName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(409);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient package already exists\");});",
+              "if (pm.response.code === 409 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N03 Duplicate whitespace",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 409.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\" {{testPackageName}} \",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(409);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient package already exists\");});",
+              "if (pm.response.code === 409 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N04 Empty name",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N05 Blank name",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"  \",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N06 Missing name",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N07 Name over 100 characters",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N08 Missing quantity",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N09 Zero quantity",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":0}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N10 Negative quantity",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":-1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N11 Wrong quantity type",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":\"invalid\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid JSON request or unsupported field value\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N12 Quantity precision",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":100000000000}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N13 Missing business",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/9223372036854775807/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Business not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N14 Missing ingredient",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/9223372036854775807/packages",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N15 Missing package",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/9223372036854775807",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient package not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N16 Negative business ID",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/-1/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N17 Negative ingredient ID",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/-1/packages",
+        "description": "Expected HTTP 400.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N18 Negative package ID",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/-1",
+        "description": "Expected HTTP 400.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N19 Package under another ingredient",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{otherIngredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('otherIngredientId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient package not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N-ID-businessId Non-numeric businessId",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/invalid/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid value for parameter: businessId\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N-ID-ingredientId Non-numeric ingredientId",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/invalid/packages",
+        "description": "Expected HTTP 400.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid value for parameter: ingredientId\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N-ID-packageId Non-numeric packageId",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/invalid",
+        "description": "Expected HTTP 400.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid value for parameter: packageId\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N24 Missing cookie",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 401.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(401);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Authentication required\");});",
+              "if (pm.response.code === 401 && envelope) { const data=envelope.data;  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N25 Invalid cookie",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 401.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION=invalid'});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(401);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Authentication required\");});",
+              "if (pm.response.code === 401 && envelope) { const data=envelope.data;  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N26 Missing CSRF",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 403.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(403);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Access denied or invalid CSRF token\");});",
+              "if (pm.response.code === 403 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N27 Invalid CSRF",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 403.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:'invalid'});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(403);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Access denied or invalid CSRF token\");});",
+              "if (pm.response.code === 403 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N29 Malformed JSON",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid JSON request or unsupported field value\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N30 Unsupported method",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 405.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(405);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"HTTP method is not supported\");});",
+              "if (pm.response.code === 405 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P08 Update temporary package",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{updatedName}}\",\"quantityPerPackage\":60}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P09 Read updated list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(true);});pm.test(\"Updated list quantity\", () => {pm.expect(Number(data.find(p => p.id === Number(pm.variables.get('testPackageId'))).quantityPerPackage)).to.eql(60);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P10 Read updated details",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C01 Invalid update",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{updatedName}}\",\"quantityPerPackage\":0}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Invalid request parameters\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11 Archive package",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(false);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P12 Read archived details",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(false);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P13 Archived absent from active list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(false);pm.expect(data.every(p => p.active === true)).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P14 Archived present in archived list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(true);pm.expect(data.every(p => p.active === false)).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P15 Archived present in unfiltered list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P16 Archive again",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(false);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N20 Update archived package",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Archived ingredient package cannot be updated\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N21 Create under archived parent",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{archivedIngredientId}}/packages",
+        "description": "Expected HTTP 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('archivedIngredientId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient is archived\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N22 Restore under archived parent",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{archivedIngredientId}}/packages/{{archivedPackageId}}/restore",
+        "description": "Expected HTTP 400.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('archivedIngredientId') && pm.variables.get('archivedPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(400);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient is archived\");});",
+              "if (pm.response.code === 400 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17 Restore package",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P18 Read restored details",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P19 Restored present in active list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=true",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(true);pm.expect(data.every(p => p.active === true)).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P20 Restored absent from archive list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages?active=false",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"List membership and filter\", () => {pm.expect(data).to.be.an('array');pm.expect(data.some(p => p.id === Number(pm.variables.get('testPackageId')))).to.eql(false);pm.expect(data.every(p => p.active === false)).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P21 Restore again",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N23 Duplicate on update",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 409.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{existingName}}\",\"quantityPerPackage\":60}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('existingName'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(409);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Ingredient package already exists\");});",
+              "if (pm.response.code === 409 && envelope) { const data=envelope.data;  }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 Initial CSRF",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/csrf",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('ownerBEmail') && pm.variables.get('ownerBPassword') && pm.variables.get('ownerAEmail') !== pm.variables.get('ownerBEmail'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"CSRF header and token\", () => {pm.expect(data.headerName).to.be.a('string');pm.expect(data.token).to.be.a('string');});pm.variables.set('headerB',data.headerName);pm.variables.set('tokenB',data.token); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B02 Login",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "description": "Expected HTTP 200.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{ownerBEmail}}\",\"password\":\"{{ownerBPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('tokenB') && pm.variables.get('ownerBEmail') && pm.variables.get('ownerBPassword'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});",
+              "if (pm.variables.get('headerB')) pm.request.headers.upsert({key:pm.variables.get('headerB'),value:pm.variables.get('tokenB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Owner identity and session timeout\", () => {pm.expect(data.user.email).to.eql(pm.variables.get('ownerBEmail'));pm.expect(data.sessionTimeout).to.eql(1800);});if(data.user.email === pm.variables.get('ownerBEmail')){pm.variables.set('authenticatedB','yes');} }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B03 Refresh CSRF",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/csrf",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('authenticatedB'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"CSRF header and token\", () => {pm.expect(data.headerName).to.be.a('string');pm.expect(data.token).to.be.a('string');});pm.variables.set('headerB',data.headerName);pm.variables.set('tokenB',data.token); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B04 Check business ownership",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('authenticatedB'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Business ownership\", () => {pm.expect(data.some(b => b.id === Number(pm.variables.get('businessId')))).to.eql(false);});if (!data.some(b => b.id === Number(pm.variables.get('businessId')))) {pm.variables.set('ownershipB','yes');} }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N28-list Reject Owner B list",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('ownershipB') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Business not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data; pm.test(\"No resource disclosed\", () => {pm.expect(data).to.eql(null);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N28-details Reject Owner B details",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('ownershipB') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Business not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data; pm.test(\"No resource disclosed\", () => {pm.expect(data).to.eql(null);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N28-create Reject Owner B create",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages",
+        "description": "Expected HTTP 404.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}} forbidden\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('ownershipB') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});",
+              "if (pm.variables.get('headerB')) pm.request.headers.upsert({key:pm.variables.get('headerB'),value:pm.variables.get('tokenB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Business not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data; pm.test(\"No resource disclosed\", () => {pm.expect(data).to.eql(null);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N28-update Reject Owner B update",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 404.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"packageName\":\"{{testPackageName}}\",\"quantityPerPackage\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('ownershipB') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});",
+              "if (pm.variables.get('headerB')) pm.request.headers.upsert({key:pm.variables.get('headerB'),value:pm.variables.get('tokenB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Business not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data; pm.test(\"No resource disclosed\", () => {pm.expect(data).to.eql(null);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N28-archive Reject Owner B archive",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('ownershipB') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});",
+              "if (pm.variables.get('headerB')) pm.request.headers.upsert({key:pm.variables.get('headerB'),value:pm.variables.get('tokenB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Business not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data; pm.test(\"No resource disclosed\", () => {pm.expect(data).to.eql(null);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N28-restore Reject Owner B restore",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/restore",
+        "description": "Expected HTTP 404.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId') && pm.variables.get('ownershipB') === 'yes')) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieB')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieB')});",
+              "if (pm.variables.get('headerB')) pm.request.headers.upsert({key:pm.variables.get('headerB'),value:pm.variables.get('tokenB')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(404);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(false);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "pm.test(\"Error message\", () => {pm.expect(envelope.message).to.eql(\"Business not found\");});",
+              "if (pm.response.code === 404 && envelope) { const data=envelope.data; pm.test(\"No resource disclosed\", () => {pm.expect(data).to.eql(null);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieB',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P22 Read after ownership checks",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Package fields\", () => {pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));pm.expect(data.businessId).to.eql(Number(pm.variables.get('businessId')));pm.expect(data.ingredientId).to.eql(Number(pm.variables.get('ingredientId')));pm.expect(data.packageName).to.eql(pm.variables.get('updatedName'));pm.expect(Number(data.quantityPerPackage)).to.eql(60);pm.expect(data.baseUnit).to.eql(pm.variables.get('baseUnit'));pm.expect(data.active).to.eql(true);}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z01 Archive temporary package only",
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "disableCookieJar": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/ingredients/{{ingredientId}}/packages/{{testPackageId}}/archive",
+        "description": "Expected HTTP 200.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!(pm.variables.get('fixture') === 'yes' && Number(pm.variables.get('testPackageId')) > 0 && pm.variables.get('testPackageId') !== pm.variables.get('existingPackageId'))) pm.execution.skipRequest();",
+              "if (pm.variables.get('cookieA')) pm.request.headers.upsert({key:'Cookie',value:'DUKAN_SESSION='+pm.variables.get('cookieA')});",
+              "if (pm.variables.get('headerA')) pm.request.headers.upsert({key:pm.variables.get('headerA'),value:pm.variables.get('tokenA')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => {pm.expect(pm.response.code).to.eql(200);});",
+              "let envelope;",
+              "pm.test(\"API response envelope\", () => {envelope=pm.response.json();pm.expect(envelope.success).to.eql(true);pm.expect(envelope.message).to.be.a('string');pm.expect('data' in envelope).to.eql(true);});",
+              "if (pm.response.code === 200 && envelope) { const data=envelope.data; pm.test(\"Temporary package archived\", () => {pm.expect(data.active).to.eql(false);pm.expect(data.id).to.eql(Number(pm.variables.get('testPackageId')));}); }",
+              "const session = pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value.match(/^DUKAN_SESSION=([^;]+)/)).find(Boolean); if (session) pm.variables.set('cookieA',session[1]);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
