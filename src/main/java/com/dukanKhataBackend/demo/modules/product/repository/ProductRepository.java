@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.product.repository;
 
 import com.dukanKhataBackend.demo.modules.product.entity.Product;
@@ -19,19 +18,16 @@ import java.util.Optional;
 public interface ProductRepository
         extends JpaRepository<Product, Long> {
 
-
     // Get all products belonging to a business
     List<Product> findAllByBusinessIdOrderByNameAsc(
             Long businessId
     );
-
 
     // Get active or archived products
     List<Product> findAllByBusinessIdAndActiveOrderByNameAsc(
             Long businessId,
             boolean active
     );
-
 
     // Get products by tracking type and active status
     List<Product> findAllByBusinessIdAndTrackingTypeAndActiveOrderByNameAsc(
@@ -40,13 +36,11 @@ public interface ProductRepository
             boolean active
     );
 
-
     // Find a specific product within a business
     Optional<Product> findByIdAndBusinessId(
             Long id,
             Long businessId
     );
-
 
     // Check duplicate product name during creation
     @Query("""
@@ -60,7 +54,6 @@ public interface ProductRepository
             @Param("businessId") Long businessId,
             @Param("name") String name
     );
-
 
     // Check duplicate product name during update
     @Query("""

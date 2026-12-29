@@ -31,3 +31,39 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local settings and IDE backups
+.env
+.env.*
+!.env.example
+*.bak
+
+# Keep real deployment settings and local recovery archives private.
+*.env
+*.dump
+*.pem
+
+# RC6 local-only data
+*.cer
+*.crt
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.backup
+*.sql.gz
+*.zip
+*.jar
+*.log
+*.hprof
+*.env.*
+!deploy/staging.env.example
+secrets/
+.private/
+backups/
+k6/results-*/
+k6/soak-*/
+k6/auth-*/
+**/__pycache__/
+!.env.example

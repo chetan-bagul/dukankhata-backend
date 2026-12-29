@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.security;
 
 import com.dukanKhataBackend.demo.modules.user.entity.User;
@@ -14,10 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 
+/** Loads user records into Spring Security for email-based authentication. */
 @Service
 @RequiredArgsConstructor
-public class CustomUserDetailsService
-        implements UserDetailsService {
+public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
 
@@ -25,15 +24,13 @@ public class CustomUserDetailsService
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) {
 
-        String email = username.trim()
-                .toLowerCase(Locale.ROOT);
+        String email = username.trim().toLowerCase(Locale.ROOT);
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new UsernameNotFoundException(
-                                "Invalid email or password"
-                        )
-                );
+        User user =
+                userRepository
+                        .findByEmail(email)
+                        .orElseThrow(
+                                () -> new UsernameNotFoundException("Invalid email or password"));
 
         return new CustomUserDetails(user);
     }

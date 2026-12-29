@@ -11,7 +11,6 @@ import java.util.List;
 
 public interface RecipeService {
 
-
     // Calculate recipe without saving database records
 
     RecipePreviewResponse previewRecipe(
@@ -19,7 +18,6 @@ public interface RecipeService {
             Long productId,
             RecipePreviewRequest request
     );
-
 
     // Create a new active recipe
 
@@ -29,7 +27,6 @@ public interface RecipeService {
             CreateRecipeRequest request
     );
 
-
     // Update recipe by creating a new version
 
     RecipeResponse updateRecipe(
@@ -38,14 +35,12 @@ public interface RecipeService {
             UpdateRecipeRequest request
     );
 
-
     // Retrieve current active recipe
 
     RecipeResponse getActiveRecipe(
             Long businessId,
             Long productId
     );
-
 
     // Retrieve a specific recipe version using recipe ID
 
@@ -55,14 +50,12 @@ public interface RecipeService {
             Long recipeId
     );
 
-
     // Retrieve complete recipe version history
 
     List<RecipeResponse> getRecipeHistory(
             Long businessId,
             Long productId
     );
-
 
     // Archive the current recipe
 

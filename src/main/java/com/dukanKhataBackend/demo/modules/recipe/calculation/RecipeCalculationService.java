@@ -55,7 +55,6 @@ public class RecipeCalculationService {
 
     private final RecipeMapper recipeMapper;
 
-
     // Main recipe calculation method
 
     public RecipeCalculationResult calculate(
@@ -125,7 +124,6 @@ public class RecipeCalculationService {
         );
     }
 
-
     // Validate product before recipe calculation
 
     private void validateProduct(
@@ -181,7 +179,6 @@ public class RecipeCalculationService {
             );
         }
     }
-
 
     // Validate recipe configuration
 
@@ -243,7 +240,6 @@ public class RecipeCalculationService {
         }
     }
 
-
     // Calculate and validate all ingredient measurements
 
     private List<CalculatedIngredient> calculateIngredients(
@@ -278,7 +274,6 @@ public class RecipeCalculationService {
                 );
             }
 
-
             // Prevent duplicate ingredients
 
             if (!selectedIngredientIds.add(
@@ -301,7 +296,6 @@ public class RecipeCalculationService {
                         "Selected ingredient not found"
                 );
             }
-
 
             // Verify business consistency
 
@@ -332,7 +326,6 @@ public class RecipeCalculationService {
                 }
             }
 
-
             // Convert the ingredient measurement
 
             MeasurementConversionResult conversion =
@@ -354,7 +347,6 @@ public class RecipeCalculationService {
 
         return List.copyOf(results);
     }
-
 
     // Convert calculated ingredients into preview DTOs
 
@@ -384,7 +376,6 @@ public class RecipeCalculationService {
 
         return List.copyOf(responses);
     }
-
 
     // Calculate ingredient requirements for multiple batches
 
@@ -424,7 +415,6 @@ public class RecipeCalculationService {
         return List.copyOf(totalRequirements);
     }
 
-
     // Calculate total liquid input per batch
 
     private BigDecimal calculateInputVolume(
@@ -451,7 +441,6 @@ public class RecipeCalculationService {
                 "Estimated liquid input volume"
         );
     }
-
 
     // Calculate usable output after production loss
 
@@ -530,7 +519,6 @@ public class RecipeCalculationService {
         );
     }
 
-
     // Calculate complete servings per batch
 
     private int calculateServingsPerBatch(
@@ -548,7 +536,6 @@ public class RecipeCalculationService {
         );
     }
 
-
     // Calculate estimated revenue
 
     private BigDecimal calculateRevenue(
@@ -563,7 +550,6 @@ public class RecipeCalculationService {
                         RoundingMode.UNNECESSARY
                 );
     }
-
 
     // Calculate volume-based recipes
 
@@ -580,7 +566,6 @@ public class RecipeCalculationService {
                 calculateInputVolume(
                         calculatedIngredients
                 );
-
 
         // Do not trust the frontend's calculated input volume
 
@@ -646,7 +631,6 @@ public class RecipeCalculationService {
         BatchCalculationMode calculationMode =
                 request.batchCalculationMode();
 
-
         // Calculate individual batch servings
 
         if (calculationMode
@@ -657,7 +641,6 @@ public class RecipeCalculationService {
 
         } else if (calculationMode
                 == BatchCalculationMode.COMBINED_VOLUME) {
-
 
             // Combine all usable production volume
 
@@ -700,7 +683,6 @@ public class RecipeCalculationService {
                         totalServings
                 );
 
-
         // Map calculated information into response DTO
 
         return recipeMapper.toPreviewResponse(
@@ -729,7 +711,6 @@ public class RecipeCalculationService {
                 totalRequirements
         );
     }
-
 
     // Calculate fixed-yield recipes
 
@@ -774,7 +755,6 @@ public class RecipeCalculationService {
                         product.getSellingPrice(),
                         totalServings
                 );
-
 
         // Volume fields are not applicable for fixed yield
 

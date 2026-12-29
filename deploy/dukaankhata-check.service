@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Dukaan Khata health
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/dukaankhata/health.py
+User=dukaan
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

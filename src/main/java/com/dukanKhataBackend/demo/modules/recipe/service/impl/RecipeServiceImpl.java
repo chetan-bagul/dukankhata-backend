@@ -56,14 +56,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class RecipeServiceImpl implements RecipeService {
-
 
     private final ProductRepository productRepository;
 
@@ -85,10 +82,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     private final RecipeCacheService recipeCache;
 
-
-    // ==================================================
-    // PREVIEW RECIPE
-    // ==================================================
+    // Preview recipe
 
     @Override
     public RecipePreviewResponse previewRecipe(
@@ -101,7 +95,6 @@ public class RecipeServiceImpl implements RecipeService {
 
         businessAccess.requireActiveBusiness(businessId);
 
-
         // Validate product
 
         Product product = requireProduct(
@@ -110,7 +103,6 @@ public class RecipeServiceImpl implements RecipeService {
         );
 
         requireConfigurableProduct(product);
-
 
         // Validate preview request
 
@@ -132,7 +124,6 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
 
-
         // Calculate using current ingredient measurements
 
         RecipeCalculationResult result =
@@ -143,16 +134,12 @@ public class RecipeServiceImpl implements RecipeService {
                         batchCount
                 );
 
-
         // Return preview without saving anything
 
         return result.preview();
     }
 
-
-    // ==================================================
-    // CREATE RECIPE
-    // ==================================================
+    // Create recipe
 
     @Override
     @Transactional
@@ -166,7 +153,6 @@ public class RecipeServiceImpl implements RecipeService {
 
         businessAccess.lockActiveBusiness(businessId);
 
-
         // Acquire product lock second
 
         Product product = lockProduct(
@@ -175,7 +161,6 @@ public class RecipeServiceImpl implements RecipeService {
         );
 
         requireConfigurableProduct(product);
-
 
         // Only one active recipe per product
 
@@ -194,7 +179,6 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
 
-
         // Calculate one batch before saving
 
         RecipeCalculationResult calculation =
@@ -205,7 +189,6 @@ public class RecipeServiceImpl implements RecipeService {
                         1
                 );
 
-
         // Generate next recipe version
 
         Integer nextVersion =
@@ -213,7 +196,6 @@ public class RecipeServiceImpl implements RecipeService {
                         businessId,
                         productId
                 );
-
 
         // Save recipe and ingredient snapshots
 
@@ -224,7 +206,6 @@ public class RecipeServiceImpl implements RecipeService {
                         nextVersion,
                         calculation
                 );
-
 
         recipeCache.evictProductRecipes(businessId, productId);
 
@@ -238,10 +219,7 @@ public class RecipeServiceImpl implements RecipeService {
         return response;
     }
 
-
-    // ==================================================
-    // UPDATE RECIPE
-    // ==================================================
+    // Update recipe
 
     @Override
     @Transactional
@@ -253,7 +231,6 @@ public class RecipeServiceImpl implements RecipeService {
 
         businessAccess.lockActiveBusiness(businessId);
 
-
         Product product = lockProduct(
                 businessId,
                 productId
@@ -261,14 +238,12 @@ public class RecipeServiceImpl implements RecipeService {
 
         requireConfigurableProduct(product);
 
-
         if (request == null || request.recipe() == null) {
 
             throw new BusinessException(
                     "Recipe update request is required"
             );
         }
-
 
         // Retrieve currently active recipe
 
@@ -278,14 +253,12 @@ public class RecipeServiceImpl implements RecipeService {
                         productId
                 );
 
-
         // Prevent outdated updates
 
         validateExpectedVersion(
                 currentRecipe,
                 request.expectedVersion()
         );
-
 
         // Validate and calculate new recipe first
         // Do not archive the old recipe before validation
@@ -298,18 +271,15 @@ public class RecipeServiceImpl implements RecipeService {
                         1
                 );
 
-
         Integer nextVersion =
                 generateNextVersion(
                         businessId,
                         productId
                 );
 
-
         // Archive previous recipe version
 
         currentRecipe.setActive(false);
-
 
         // Flush before inserting new active recipe
         // Required because only one active recipe is allowed
@@ -317,7 +287,6 @@ public class RecipeServiceImpl implements RecipeService {
         recipeRepository.saveAndFlush(
                 currentRecipe
         );
-
 
         // Create and save the new recipe version
 
@@ -328,7 +297,6 @@ public class RecipeServiceImpl implements RecipeService {
                         nextVersion,
                         calculation
                 );
-
 
         recipeCache.evictRecipeVersion(businessId, productId, currentRecipe.getId());
 
@@ -343,10 +311,7 @@ public class RecipeServiceImpl implements RecipeService {
         return response;
     }
 
-
-    // ==================================================
-    // GET ACTIVE RECIPE
-    // ==================================================
+    // Get active recipe
 
     @Override
     public RecipeResponse getActiveRecipe(
@@ -356,12 +321,10 @@ public class RecipeServiceImpl implements RecipeService {
 
         businessAccess.requireOwnedBusiness(businessId);
 
-
         Product product = requireProduct(
                 businessId,
                 productId
         );
-
 
         return recipeCache.getActiveRecipe(businessId, productId, product);
     }
@@ -381,9 +344,7 @@ public class RecipeServiceImpl implements RecipeService {
         return recipeCache.getRecipeHistory(businessId, productId, product);
     }
 
-    // ==================================================
-    // ARCHIVE RECIPE
-    // ==================================================
+    // Archive recipe
 
     @Override
     @Transactional
@@ -395,19 +356,16 @@ public class RecipeServiceImpl implements RecipeService {
 
         businessAccess.lockActiveBusiness(businessId);
 
-
         Product product = lockProduct(
                 businessId,
                 productId
         );
-
 
         ProductRecipe recipe =
                 requireActiveRecipe(
                         businessId,
                         productId
                 );
-
 
         // Prevent an outdated archive request
 
@@ -416,16 +374,13 @@ public class RecipeServiceImpl implements RecipeService {
                 expectedVersion
         );
 
-
         // Archive recipe only
         // Preserve all recipe ingredient snapshots
 
         recipe.setActive(false);
 
-
         ProductRecipe archivedRecipe =
                 recipeRepository.saveAndFlush(recipe);
-
 
         recipeCache.evictRecipeVersion(businessId, productId, archivedRecipe.getId());
 
@@ -436,14 +391,10 @@ public class RecipeServiceImpl implements RecipeService {
                 recipe.getVersion()
         );
 
-
         return recipeCache.buildRecipeResponse(product, archivedRecipe);
     }
 
-
-    // ==================================================
-    // CALCULATE RECIPE
-    // ==================================================
+    // Calculate recipe
 
     private RecipeCalculationResult calculateRecipe(
             Long businessId,
@@ -459,10 +410,8 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
 
-
         List<RecipeIngredientRequest> ingredientRequests =
                 request.ingredients();
-
 
         if (ingredientRequests == null
                 || ingredientRequests.isEmpty()) {
@@ -479,13 +428,11 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
 
-
         // Collect unique ingredient and package IDs
 
         Set<Long> ingredientIds = new HashSet<>();
 
         Set<Long> packageIds = new HashSet<>();
-
 
         for (RecipeIngredientRequest ingredientRequest
                 : ingredientRequests) {
@@ -497,12 +444,10 @@ public class RecipeServiceImpl implements RecipeService {
                 );
             }
 
-
             validateId(
                     ingredientRequest.ingredientId(),
                     "Ingredient"
             );
-
 
             // Each ingredient is allowed only once
 
@@ -516,7 +461,6 @@ public class RecipeServiceImpl implements RecipeService {
                         "Duplicate ingredient in recipe"
                 );
             }
-
 
             // Validate package selection
 
@@ -540,7 +484,6 @@ public class RecipeServiceImpl implements RecipeService {
             }
         }
 
-
         // Fetch all ingredients using one database query
 
         List<Ingredient> ingredients =
@@ -550,10 +493,8 @@ public class RecipeServiceImpl implements RecipeService {
                                 ingredientIds
                         );
 
-
         Map<Long, Ingredient> ingredientsById =
                 new HashMap<>();
-
 
         for (Ingredient ingredient : ingredients) {
 
@@ -562,7 +503,6 @@ public class RecipeServiceImpl implements RecipeService {
                     ingredient
             );
         }
-
 
         // Ensure every requested ingredient exists
 
@@ -586,12 +526,10 @@ public class RecipeServiceImpl implements RecipeService {
             }
         }
 
-
         // Fetch all selected packages using one query
 
         Map<Long, IngredientPackage> packagesById =
                 new HashMap<>();
-
 
         if (!packageIds.isEmpty()) {
 
@@ -602,7 +540,6 @@ public class RecipeServiceImpl implements RecipeService {
                                     packageIds
                             );
 
-
             for (IngredientPackage ingredientPackage
                     : packages) {
 
@@ -612,7 +549,6 @@ public class RecipeServiceImpl implements RecipeService {
                 );
             }
         }
-
 
         // Validate every selected package
 
@@ -626,10 +562,8 @@ public class RecipeServiceImpl implements RecipeService {
                 continue;
             }
 
-
             IngredientPackage ingredientPackage =
                     packagesById.get(packageId);
-
 
             if (ingredientPackage == null) {
 
@@ -637,7 +571,6 @@ public class RecipeServiceImpl implements RecipeService {
                         "Ingredient package not found"
                 );
             }
-
 
             if (!ingredientPackage.getIngredientId()
                     .equals(ingredientRequest.ingredientId())) {
@@ -647,7 +580,6 @@ public class RecipeServiceImpl implements RecipeService {
                 );
             }
 
-
             if (!ingredientPackage.isActive()) {
 
                 throw new BusinessException(
@@ -655,12 +587,10 @@ public class RecipeServiceImpl implements RecipeService {
                 );
             }
 
-
             Ingredient ingredient =
                     ingredientsById.get(
                             ingredientRequest.ingredientId()
                     );
-
 
             if (ingredientPackage.getBaseUnit()
                     != ingredient.getBaseUnit()) {
@@ -670,7 +600,6 @@ public class RecipeServiceImpl implements RecipeService {
                 );
             }
         }
-
 
         // Delegate mathematical calculation to Part 11.7
 
@@ -683,10 +612,7 @@ public class RecipeServiceImpl implements RecipeService {
         );
     }
 
-
-    // ==================================================
-    // SAVE RECIPE VERSION
-    // ==================================================
+    // Save recipe version
 
     private RecipeResponse saveRecipeVersion(
             Product product,
@@ -697,7 +623,6 @@ public class RecipeServiceImpl implements RecipeService {
 
         RecipePreviewResponse preview =
                 calculation.preview();
-
 
         // Convert calculated result into recipe entity
 
@@ -711,18 +636,15 @@ public class RecipeServiceImpl implements RecipeService {
                         preview.servingsPerBatch()
                 );
 
-
         // Save recipe first to generate recipe ID
 
         ProductRecipe savedRecipe =
                 recipeRepository.saveAndFlush(recipe);
 
-
         // Create ingredient snapshots
 
         List<RecipeIngredient> recipeIngredients =
                 new ArrayList<>();
-
 
         for (var calculatedIngredient
                 : calculation.calculatedIngredients()) {
@@ -739,12 +661,10 @@ public class RecipeServiceImpl implements RecipeService {
                                     .normalizedQuantity()
                     );
 
-
             recipeIngredients.add(
                     recipeIngredient
             );
         }
-
 
         // Save all ingredient snapshots
 
@@ -752,7 +672,6 @@ public class RecipeServiceImpl implements RecipeService {
                 recipeIngredientRepository.saveAllAndFlush(
                         recipeIngredients
                 );
-
 
         // Return complete recipe response
 
@@ -765,10 +684,7 @@ public class RecipeServiceImpl implements RecipeService {
         );
     }
 
-
-    // ==================================================
-    // PRODUCT VALIDATION
-    // ==================================================
+    // Product validation
 
     private Product requireProduct(
             Long businessId,
@@ -779,7 +695,6 @@ public class RecipeServiceImpl implements RecipeService {
                 productId,
                 "Product"
         );
-
 
         return productRepository
                 .findByIdAndBusinessId(
@@ -793,7 +708,6 @@ public class RecipeServiceImpl implements RecipeService {
                 );
     }
 
-
     private Product lockProduct(
             Long businessId,
             Long productId
@@ -803,7 +717,6 @@ public class RecipeServiceImpl implements RecipeService {
                 productId,
                 "Product"
         );
-
 
         return productRepository
                 .findByIdAndBusinessIdForUpdate(
@@ -817,7 +730,6 @@ public class RecipeServiceImpl implements RecipeService {
                 );
     }
 
-
     private void requireConfigurableProduct(
             Product product
     ) {
@@ -829,7 +741,6 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
 
-
         if (product.getTrackingType()
                 != ProductTrackingType.BATCH_BASED) {
 
@@ -839,10 +750,7 @@ public class RecipeServiceImpl implements RecipeService {
         }
     }
 
-
-    // ==================================================
-    // RECIPE VALIDATION
-    // ==================================================
+    // Recipe validation
 
     private ProductRecipe requireActiveRecipe(
             Long businessId,
@@ -861,7 +769,6 @@ public class RecipeServiceImpl implements RecipeService {
                 );
     }
 
-
     private Integer generateNextVersion(
             Long businessId,
             Long productId
@@ -873,12 +780,10 @@ public class RecipeServiceImpl implements RecipeService {
                         productId
                 );
 
-
         if (latestVersion == null) {
 
             latestVersion = 0;
         }
-
 
         if (latestVersion == Integer.MAX_VALUE) {
 
@@ -887,10 +792,8 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
 
-
         return latestVersion + 1;
     }
-
 
     private void validateExpectedVersion(
             ProductRecipe currentRecipe,
@@ -904,7 +807,6 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
 
-
         if (!expectedVersion.equals(
                 currentRecipe.getVersion()
         )) {
@@ -915,7 +817,6 @@ public class RecipeServiceImpl implements RecipeService {
             );
         }
     }
-
 
     private void validateId(
             Long id,

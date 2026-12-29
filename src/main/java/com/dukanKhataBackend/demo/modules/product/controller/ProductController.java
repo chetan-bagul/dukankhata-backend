@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.product.controller;
 
 import com.dukanKhataBackend.demo.common.response.ApiResponse;
@@ -39,8 +38,6 @@ public class ProductController {
                 "Product and recipe created successfully", productRecipeService.create(businessId, request)));
     }
 
-
-
     // Create a new product
     @PostMapping
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
@@ -67,7 +64,6 @@ public class ProductController {
                 ));
 
     }
-
 
     // Retrieve all products with optional filters
     @GetMapping
@@ -106,7 +102,6 @@ public class ProductController {
 
     }
 
-
     // Retrieve a specific product
     @GetMapping("/{productId}")
     public ResponseEntity<ApiResponse<ProductResponse>> getProductById(
@@ -133,7 +128,6 @@ public class ProductController {
         );
 
     }
-
 
     // Update an existing product
     @PutMapping("/{productId}")
@@ -166,7 +160,6 @@ public class ProductController {
 
     }
 
-
     // Archive a product
     @PatchMapping("/{productId}/archive")
     public ResponseEntity<ApiResponse<ProductResponse>> archiveProduct(
@@ -193,7 +186,6 @@ public class ProductController {
         );
 
     }
-
 
     // Restore an archived product
     @PatchMapping("/{productId}/restore")

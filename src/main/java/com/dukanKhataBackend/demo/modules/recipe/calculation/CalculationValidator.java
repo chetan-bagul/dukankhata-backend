@@ -19,7 +19,6 @@ public final class CalculationValidator {
     private CalculationValidator() {
     }
 
-
     // Check positive quantity and database precision
 
     public static BigDecimal requirePositiveQuantity(
@@ -39,7 +38,6 @@ public final class CalculationValidator {
 
         return quantity;
     }
-
 
     // Check non-negative quantity and database precision
 
@@ -85,7 +83,6 @@ public final class CalculationValidator {
         }
     }
 
-
     // Validate production loss percentage
 
     public static BigDecimal requirePercentage(
@@ -122,7 +119,6 @@ public final class CalculationValidator {
         }
     }
 
-
     // Validate whole-number quantities
 
     public static void requireWholeNumber(
@@ -138,7 +134,6 @@ public final class CalculationValidator {
             );
         }
     }
-
 
     // Validate number of servings per batch
 
@@ -167,7 +162,6 @@ public final class CalculationValidator {
         }
     }
 
-
     // Validate number of batches
 
     public static int requireBatchCount(
@@ -185,7 +179,6 @@ public final class CalculationValidator {
 
         return batchCount;
     }
-
 
     // Validate total number of servings
 

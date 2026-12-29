@@ -23,7 +23,6 @@ public class RecipeMapper {
 
     private final RecipeIngredientMapper recipeIngredientMapper;
 
-
     // Convert validated recipe configuration into a new entity
 
     public ProductRecipe toEntity(
@@ -69,7 +68,6 @@ public class RecipeMapper {
                 .active(true)
                 .build();
     }
-
 
     // Convert a saved recipe into a complete response DTO
 
@@ -133,7 +131,6 @@ public class RecipeMapper {
                 .createdAt(recipe.getCreatedAt())
                 .build();
     }
-
 
     // Map calculated recipe preview without saving any data
 

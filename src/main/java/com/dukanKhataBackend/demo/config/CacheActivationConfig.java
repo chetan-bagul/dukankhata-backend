@@ -37,12 +37,10 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 
-
 @Configuration
 @EnableCaching
 public class CacheActivationConfig
         implements CachingConfigurer {
-
 
     // Existing single-value caches.
 
@@ -62,7 +60,6 @@ public class CacheActivationConfig
                     RecipeResponse.class
             );
 
-
     // Existing list caches.
 
     private static final Map<String, Class<?>> LIST_VALUES =
@@ -77,7 +74,6 @@ public class CacheActivationConfig
                     CacheNames.RECIPE_HISTORY,
                     RecipeResponse.class
             );
-
 
     @Bean
     RedisCacheManagerBuilderCustomizer
@@ -103,10 +99,8 @@ public class CacheActivationConfig
                             )
                     );
 
-
             RedisCacheConfiguration defaults =
                     builder.cacheDefaults();
-
 
             // Existing single-value serialization.
 
@@ -128,7 +122,6 @@ public class CacheActivationConfig
                             )
                     )
             );
-
 
             // Existing list serialization.
 
@@ -158,10 +151,7 @@ public class CacheActivationConfig
                     )
             );
 
-
-            // ==========================================
-            // NEW: INVENTORY ITEM CACHE
-            // ==========================================
+            // New: inventory item cache
 
             builder.withCacheConfiguration(
 
@@ -187,10 +177,7 @@ public class CacheActivationConfig
                             )
             );
 
-
-            // ==========================================
-            // NEW: INVENTORY SUMMARY CACHE
-            // ==========================================
+            // New: inventory summary cache
 
             builder.withCacheConfiguration(
 
@@ -216,10 +203,7 @@ public class CacheActivationConfig
                             )
             );
 
-
-            // ==========================================
-            // NEW: PAGINATED RESPONSE SERIALIZER
-            // ==========================================
+            // New: paginated response serializer
 
             var inventoryPageType =
                     objectMapper
@@ -233,7 +217,6 @@ public class CacheActivationConfig
                                     InventoryItemResponse.class
                             );
 
-
             var pageSerializer =
                     new JacksonJsonRedisSerializer<>(
 
@@ -242,10 +225,7 @@ public class CacheActivationConfig
                             inventoryPageType
                     );
 
-
-            // ==========================================
-            // NEW: INVENTORY LIST CACHE
-            // ==========================================
+            // New: inventory list cache
 
             builder.withCacheConfiguration(
 
@@ -267,10 +247,7 @@ public class CacheActivationConfig
                             )
             );
 
-
-            // ==========================================
-            // NEW: LOW-STOCK CACHE
-            // ==========================================
+            // New: low-stock cache
 
             builder.withCacheConfiguration(
 
@@ -293,7 +270,6 @@ public class CacheActivationConfig
             );
         };
     }
-
 
     // Preserve existing cache error handling.
 

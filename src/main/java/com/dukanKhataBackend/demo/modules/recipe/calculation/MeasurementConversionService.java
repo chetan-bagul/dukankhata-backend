@@ -25,7 +25,6 @@ public class MeasurementConversionService {
     private static final BigDecimal THOUSAND =
             new BigDecimal("1000.000");
 
-
     // Main ingredient measurement conversion method
 
     public MeasurementConversionResult convert(
@@ -83,7 +82,6 @@ public class MeasurementConversionService {
         BigDecimal exactQuantity =
                 quantity.multiply(conversionFactor);
 
-
         // Piece-based ingredients cannot contain partial pieces
 
         if (baseUnit == BaseUnit.PIECE) {
@@ -93,7 +91,6 @@ public class MeasurementConversionService {
                     "Normalized piece quantity"
             );
         }
-
 
         // Match PostgreSQL numeric rounding
 
@@ -115,7 +112,6 @@ public class MeasurementConversionService {
                 normalizedQuantity
         );
     }
-
 
     // Validate the selected ingredient
 
@@ -164,7 +160,6 @@ public class MeasurementConversionService {
             );
         }
     }
-
 
     // Convert direct measurement units
 
@@ -231,7 +226,6 @@ public class MeasurementConversionService {
         };
     }
 
-
     // Validate measurement compatibility
 
     private void validateBaseUnit(
@@ -247,7 +241,6 @@ public class MeasurementConversionService {
             );
         }
     }
-
 
     // Calculate conversion factor from a selected package
 

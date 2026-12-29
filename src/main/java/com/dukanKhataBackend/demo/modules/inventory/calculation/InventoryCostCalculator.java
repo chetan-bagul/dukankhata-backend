@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.calculation;
 
 import org.springframework.stereotype.Component;
@@ -18,7 +17,6 @@ public class InventoryCostCalculator {
 
     private static final RoundingMode COST_ROUNDING =
             RoundingMode.HALF_UP;
-
 
     // Calculate average cost for opening stock
 
@@ -57,7 +55,6 @@ public class InventoryCostCalculator {
                 openingQuantity
         );
     }
-
 
     // Calculate weighted-average cost after stock addition
 
@@ -100,10 +97,8 @@ public class InventoryCostCalculator {
             );
         }
 
-        BigDecimal currentStockValue =
-                currentQuantity.multiply(
-                        normalizedCurrentCost
-                );
+        // Reuse the exact closing balance shown after the previous sale.
+        BigDecimal currentStockValue = calculateStockValue(currentQuantity, normalizedCurrentCost);
 
         BigDecimal combinedStockValue =
                 currentStockValue.add(
@@ -120,7 +115,6 @@ public class InventoryCostCalculator {
                 combinedQuantity
         );
     }
-
 
     // Calculate the unit cost of an incoming movement
 
@@ -155,7 +149,6 @@ public class InventoryCostCalculator {
         );
     }
 
-
     // Calculate the displayed monetary value of stock
 
     public BigDecimal calculateStockValue(
@@ -183,7 +176,6 @@ public class InventoryCostCalculator {
                         COST_ROUNDING
                 );
     }
-
 
     // Normalize a unit cost before storing it
 
@@ -213,7 +205,6 @@ public class InventoryCostCalculator {
         return normalizedCost;
     }
 
-
     // Return a zero cost with the required decimal scale
 
     public BigDecimal zeroUnitCost() {
@@ -222,7 +213,6 @@ public class InventoryCostCalculator {
                 UNIT_COST_SCALE
         );
     }
-
 
     // Divide total cost by normalized quantity
 
@@ -245,7 +235,6 @@ public class InventoryCostCalculator {
 
         return normalizeUnitCost(unitCost);
     }
-
 
     // Validate financial and quantity inputs
 

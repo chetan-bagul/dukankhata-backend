@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.entity;
 
 import com.dukanKhataBackend.demo.modules.ingredient.enums.BaseUnit;
@@ -22,18 +21,13 @@ import java.time.Instant;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class StockMovement {
 
-    // ==========================================
     // Primary key
-    // ==========================================
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    // ==========================================
     // Business ownership
-    // ==========================================
 
     @Column(
             name = "business_id",
@@ -42,10 +36,7 @@ public class StockMovement {
     )
     private Long businessId;
 
-
-    // ==========================================
     // Inventory item reference
-    // ==========================================
 
     @Column(
             name = "inventory_item_id",
@@ -54,10 +45,7 @@ public class StockMovement {
     )
     private Long inventoryItemId;
 
-
-    // ==========================================
     // Stock movement classification
-    // ==========================================
 
     @Enumerated(EnumType.STRING)
     @Column(
@@ -68,10 +56,7 @@ public class StockMovement {
     )
     private StockMovementType movementType;
 
-
-    // ==========================================
     // Measurement unit
-    // ==========================================
 
     @Enumerated(EnumType.STRING)
     @Column(
@@ -82,10 +67,7 @@ public class StockMovement {
     )
     private BaseUnit baseUnit;
 
-
-    // ==========================================
     // Signed movement quantity
-    // ==========================================
 
     @Column(
             name = "quantity",
@@ -96,10 +78,7 @@ public class StockMovement {
     )
     private BigDecimal quantity;
 
-
-    // ==========================================
     // Stock before movement
-    // ==========================================
 
     @Column(
             name = "quantity_before",
@@ -110,10 +89,7 @@ public class StockMovement {
     )
     private BigDecimal quantityBefore;
 
-
-    // ==========================================
     // Stock after movement
-    // ==========================================
 
     @Column(
             name = "quantity_after",
@@ -124,10 +100,7 @@ public class StockMovement {
     )
     private BigDecimal quantityAfter;
 
-
-    // ==========================================
     // Historical cost per base unit
-    // ==========================================
 
     @Builder.Default
     @Column(
@@ -140,10 +113,11 @@ public class StockMovement {
     private BigDecimal unitCost =
             BigDecimal.ZERO;
 
+    // Pre-V16 movements keep their original quantity-times-unit-cost calculation.
+    @Column(name = "movement_amount", precision = 32, scale = 2, updatable = false)
+    private BigDecimal movementAmount;
 
-    // ==========================================
     // Source transaction reference
-    // ==========================================
 
     @Column(
             name = "reference_type",
@@ -152,17 +126,13 @@ public class StockMovement {
     )
     private String referenceType;
 
-
     @Column(
             name = "reference_id",
             updatable = false
     )
     private Long referenceId;
 
-
-    // ==========================================
     // Adjustment or wastage reason
-    // ==========================================
 
     @Column(
             name = "reason",
@@ -171,10 +141,7 @@ public class StockMovement {
     )
     private String reason;
 
-
-    // ==========================================
     // Audit timestamp
-    // ==========================================
 
     @Column(
             name = "created_at",
@@ -183,10 +150,7 @@ public class StockMovement {
     )
     private Instant createdAt;
 
-
-    // ==========================================
     // Entity lifecycle callback
-    // ==========================================
 
     @PrePersist
     protected void onCreate() {

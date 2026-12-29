@@ -9,24 +9,20 @@ public final class InventoryCacheNames {
     public static final String INVENTORY_ITEM =
             "inventory-item";
 
-
     // Inventory dashboard summary cache.
 
     public static final String INVENTORY_SUMMARY =
             "inventory-summary";
-
 
     // Paginated inventory list cache.
 
     public static final String INVENTORY_LIST =
             "inventory-list";
 
-
     // Low-stock inventory cache.
 
     public static final String INVENTORY_LOW_STOCK =
             "inventory-low-stock";
-
 
     // Cache expiration configuration.
 
@@ -41,7 +37,6 @@ public final class InventoryCacheNames {
 
     public static final Duration LOW_STOCK_TTL =
             Duration.ofSeconds(30);
-
 
     // Prevent object creation.
 

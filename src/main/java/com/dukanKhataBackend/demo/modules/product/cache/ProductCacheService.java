@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.product.cache;
 
 import com.dukanKhataBackend.demo.config.CacheNames;
@@ -30,8 +29,7 @@ public class ProductCacheService {
 
     private final ProductMapper productMapper;
 
-
-    // 1. Retrieve and cache the complete product list
+    // Retrieve and cache the complete product list
     @Cacheable(
             value = CacheNames.PRODUCTS,
             key = "'business:' + #p0"
@@ -53,8 +51,7 @@ public class ProductCacheService {
 
     }
 
-
-    // 2. Retrieve and cache individual product details
+    // Retrieve and cache individual product details
     @Cacheable(
             value = CacheNames.PRODUCT_DETAILS,
             key = "'business:' + #p0 + ':product:' + #p1"
@@ -85,8 +82,7 @@ public class ProductCacheService {
 
     }
 
-
-    // 3. Evict the product list after creation
+    // Evict the product list after creation
     @CacheEvict(
             value = CacheNames.PRODUCTS,
             key = "'business:' + #p0"
@@ -102,8 +98,7 @@ public class ProductCacheService {
 
     }
 
-
-    // 4. Evict list and details after product modification
+    // Evict list and details after product modification
     @Caching(
             evict = {
 

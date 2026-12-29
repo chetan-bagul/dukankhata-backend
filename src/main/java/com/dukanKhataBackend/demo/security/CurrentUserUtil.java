@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.security;
 
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
@@ -7,8 +6,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 public final class CurrentUserUtil {
 
-    private CurrentUserUtil() {
-    }
+    private CurrentUserUtil() {}
 
     public static Long getCurrentUserId() {
 
@@ -22,27 +20,18 @@ public final class CurrentUserUtil {
 
     public static SessionPrincipal getCurrentPrincipal() {
 
-        Authentication authentication =
-                SecurityContextHolder
-                        .getContext()
-                        .getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null
-                || !authentication.isAuthenticated()) {
+        if (authentication == null || !authentication.isAuthenticated()) {
 
-            throw new AuthenticationCredentialsNotFoundException(
-                    "Authentication required"
-            );
+            throw new AuthenticationCredentialsNotFoundException("Authentication required");
         }
 
-        if (authentication.getPrincipal()
-                instanceof SessionPrincipal principal) {
+        if (authentication.getPrincipal() instanceof SessionPrincipal principal) {
 
             return principal;
         }
 
-        throw new AuthenticationCredentialsNotFoundException(
-                "Invalid authentication session"
-        );
+        throw new AuthenticationCredentialsNotFoundException("Invalid authentication session");
     }
 }

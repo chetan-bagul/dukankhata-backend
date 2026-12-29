@@ -9,6 +9,7 @@ import lombok.*;
 
 import java.time.Instant;
 
+@org.hibernate.annotations.DynamicUpdate
 @Entity
 @Table(name = "users", schema = "dukan_khata")
 @Getter
@@ -49,6 +50,10 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     @Setter(AccessLevel.NONE)
     private Instant updatedAt;
+
+    // Only credential changes invalidate existing login sessions.
+    @Column(name = "credential_version", nullable = false)
+    private long credentialVersion;
 
     @PrePersist
     protected void onCreate() {

@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.calculation;
 
 import com.dukanKhataBackend.demo.modules.ingredient.enums.BaseUnit;
@@ -20,7 +19,6 @@ public class StockCalculationEngine {
 
     private final InventoryCostCalculator
             costCalculator;
-
 
     // Calculate initial opening stock
 
@@ -52,7 +50,7 @@ public class StockCalculationEngine {
                         totalOpeningCost
                 );
 
-        return createResult(
+        return receipt(totalOpeningCost, createResult(
 
                 zeroQuantity,
 
@@ -65,9 +63,8 @@ public class StockCalculationEngine {
                 openingUnitCost,
 
                 openingUnitCost
-        );
+        ));
     }
-
 
     // Calculate stock addition with acquisition cost
 
@@ -132,7 +129,7 @@ public class StockCalculationEngine {
                         incomingTotalCost
                 );
 
-        return createResult(
+        return receipt(incomingTotalCost, createResult(
 
                 quantityBefore,
 
@@ -145,9 +142,19 @@ public class StockCalculationEngine {
                 averageCostAfter,
 
                 incomingUnitCost
-        );
+        ));
     }
 
+    // Store the invoice amount, not the rounded unit price multiplied back by quantity.
+    private StockCalculationResult receipt(BigDecimal invoice, StockCalculationResult result) {
+        BigDecimal opening = costCalculator.calculateStockValue(
+                result.quantityBefore(), result.averageUnitCostBefore());
+        BigDecimal increase = result.inventoryValueAfter().subtract(opening);
+        if (increase.compareTo(invoice) != 0) {
+            throw new BusinessException("Stock cost cannot be represented exactly at this quantity. Check units and total.");
+        }
+        return result;
+    }
 
     // Calculate stock deduction
 
@@ -218,7 +225,6 @@ public class StockCalculationEngine {
         );
     }
 
-
     // Calculate manual stock increase at existing average cost
 
     public StockCalculationResult calculateAdjustmentIn(
@@ -276,7 +282,6 @@ public class StockCalculationEngine {
         );
     }
 
-
     // Calculate manual stock decrease
 
     public StockCalculationResult calculateAdjustmentOut(
@@ -302,7 +307,6 @@ public class StockCalculationEngine {
                 baseUnit
         );
     }
-
 
     // Prevent stock from becoming negative
 
@@ -347,7 +351,6 @@ public class StockCalculationEngine {
         }
     }
 
-
     // Build a consistent calculation result
 
     private StockCalculationResult createResult(
@@ -366,14 +369,6 @@ public class StockCalculationEngine {
 
     ) {
 
-        BigDecimal movementValue =
-                costCalculator.calculateStockValue(
-
-                        movementQuantity.abs(),
-
-                        movementUnitCost
-                );
-
         BigDecimal inventoryValueAfter =
                 costCalculator.calculateStockValue(
 
@@ -381,6 +376,11 @@ public class StockCalculationEngine {
 
                         averageCostAfter
                 );
+
+        // The rounded closing value becomes the next opening value. Split issues
+        // therefore conserve the carrying value, even for repeating unit costs.
+        BigDecimal movementValue = inventoryValueAfter.subtract(
+                costCalculator.calculateStockValue(quantityBefore, averageCostBefore)).abs();
 
         return new StockCalculationResult(
 

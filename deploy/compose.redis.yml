@@ -1,0 +1,14 @@
+# Linux staging VM only. Pair with a host-based Java service.
+name: dk-rc6-staging
+services:
+  redis:
+    image: redis:7.4-alpine
+    network_mode: host
+    user: redis
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - /etc/dukaankhata/redis.acl:/run/redis.acl:ro
+    command: ["redis-server","--bind","127.0.0.1","--port","6379","--protected-mode","yes","--aclfile","/run/redis.acl","--save","","--appendonly","no","--maxmemory","128mb","--maxmemory-policy","noeviction"]

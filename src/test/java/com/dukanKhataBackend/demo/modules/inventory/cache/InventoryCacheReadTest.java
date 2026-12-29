@@ -17,7 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class InventoryCacheReadTest {
-    private final InventoryCacheService service = new InventoryCacheService(new ConcurrentMapCacheManager());
+    private final InventoryGeneration generation = mock(InventoryGeneration.class);
+    private final InventoryCacheService service = new InventoryCacheService(new ConcurrentMapCacheManager(), generation);
     private final InventorySummaryResponse summary =
             new InventorySummaryResponse(1L, 1, 1, 0, 0, 0, BigDecimal.TEN);
 
@@ -42,7 +43,7 @@ class InventoryCacheReadTest {
     void cacheLookupFailureFallsBackToDatabase() {
         var manager = mock(CacheManager.class);
         when(manager.getCache(anyString())).thenThrow(new IllegalStateException("offline"));
-        assertSame(summary, new InventoryCacheService(manager).getInventorySummary(1L, () -> summary));
+        assertSame(summary, new InventoryCacheService(manager, generation).getInventorySummary(1L, () -> summary));
     }
 
     @Test
@@ -51,8 +52,8 @@ class InventoryCacheReadTest {
         var cache = mock(Cache.class);
         when(manager.getCache(anyString())).thenReturn(new TransactionAwareCacheDecorator(cache));
         doThrow(new IllegalStateException("offline")).when(cache).put(any(), any());
-        assertSame(summary, new InventoryCacheService(manager).getInventorySummary(1L, () -> summary));
-        verify(cache).put("business:1", summary);
+        assertSame(summary, new InventoryCacheService(manager, generation).getInventorySummary(1L, () -> summary));
+        verify(cache).put("business:1:g:0", summary);
     }
 
     @Test

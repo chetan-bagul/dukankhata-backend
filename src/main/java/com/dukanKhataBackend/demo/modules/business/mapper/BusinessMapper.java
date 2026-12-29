@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.business.mapper;
 
 import com.dukanKhataBackend.demo.modules.business.dto.request.CreateBusinessRequest;
@@ -13,10 +12,7 @@ import java.util.Locale;
 @Component
 public class BusinessMapper {
 
-    public Business toEntity(
-            CreateBusinessRequest request,
-            Long ownerId
-    ) {
+    public Business toEntity(CreateBusinessRequest request, Long ownerId) {
 
         return Business.builder()
                 .ownerId(ownerId)
@@ -30,32 +26,19 @@ public class BusinessMapper {
                 .build();
     }
 
-    public void updateEntity(
-            Business business,
-            UpdateBusinessRequest request
-    ) {
+    public void updateEntity(Business business, UpdateBusinessRequest request) {
 
         business.setName(request.name().strip());
 
-        business.setBusinessType(
-                request.businessType().strip()
-        );
+        business.setBusinessType(request.businessType().strip());
 
-        business.setPhone(
-                normalizeOptional(request.phone())
-        );
+        business.setPhone(normalizeOptional(request.phone()));
 
-        business.setEmail(
-                normalizeEmail(request.email())
-        );
+        business.setEmail(normalizeEmail(request.email()));
 
-        business.setAddress(
-                normalizeOptional(request.address())
-        );
+        business.setAddress(normalizeOptional(request.address()));
 
-        business.setGstNumber(
-                normalizeOptional(request.gstNumber())
-        );
+        business.setGstNumber(normalizeOptional(request.gstNumber()));
     }
 
     public BusinessResponse toResponse(Business business) {

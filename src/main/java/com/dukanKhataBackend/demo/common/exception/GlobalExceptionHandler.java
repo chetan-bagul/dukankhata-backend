@@ -33,10 +33,19 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> denied() {
+        return ResponseEntity.status(403).body(ApiResponse.failure("Access denied"));
+    }
 
-    // ==================================================
-    // DUPLICATE RESOURCE
-    // ==================================================
+    @ExceptionHandler(com.dukanKhataBackend.demo.security.AuthRateLimiter.Limited.class)
+    public ResponseEntity<ApiResponse<Void>> throttled(
+            com.dukanKhataBackend.demo.security.AuthRateLimiter.Limited error) {
+        return ResponseEntity.status(429).header("Retry-After", Long.toString(error.seconds))
+                .body(ApiResponse.failure("Too many attempts. Please try again later."));
+    }
+
+    // Duplicate resource
 
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiResponse<Void>> handleDuplicate(
@@ -50,10 +59,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // RECIPE VERSION CONFLICT
-    // ==================================================
+    // Recipe version conflict
 
     @ExceptionHandler(RecipeConflictException.class)
     public ResponseEntity<ApiResponse<Void>> handleRecipeConflict(
@@ -67,10 +73,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // BUSINESS VALIDATION
-    // ==================================================
+    // Business validation
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Void>> handleBusiness(
@@ -84,10 +87,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // RESOURCE NOT FOUND
-    // ==================================================
+    // Resource not found
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleResourceNotFound(
@@ -101,10 +101,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // REQUEST DTO VALIDATION
-    // ==================================================
+    // Request DTO validation
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Map<String, String>>> handleValidation(
@@ -112,7 +109,6 @@ public class GlobalExceptionHandler {
     ) {
 
         Map<String, String> errors = new LinkedHashMap<>();
-
 
         // Field-level validation errors
 
@@ -133,7 +129,6 @@ public class GlobalExceptionHandler {
                     );
                 });
 
-
         // Object-level validation errors
 
         exception.getBindingResult()
@@ -153,7 +148,6 @@ public class GlobalExceptionHandler {
                     );
                 });
 
-
         ApiResponse<Map<String, String>> response =
                 new ApiResponse<>(
                         false,
@@ -161,16 +155,12 @@ public class GlobalExceptionHandler {
                         errors
                 );
 
-
         return ResponseEntity
                 .badRequest()
                 .body(response);
     }
 
-
-    // ==================================================
-    // CONSTRAINT VALIDATION
-    // ==================================================
+    // Constraint validation
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiResponse<Map<String, String>>> handleConstraintViolation(
@@ -190,7 +180,6 @@ public class GlobalExceptionHandler {
                     );
                 });
 
-
         return ResponseEntity
                 .badRequest()
                 .body(new ApiResponse<>(
@@ -200,10 +189,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // CONTROLLER METHOD VALIDATION
-    // ==================================================
+    // Controller method validation
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ApiResponse<Void>> handleMethodValidation(
@@ -212,10 +198,7 @@ public class GlobalExceptionHandler {
 
         if (exception.isForReturnValue()) {
 
-            log.error(
-                    "Controller return value validation failed",
-                    exception
-            );
+            log.error("Controller return value validation failed");
 
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -224,7 +207,6 @@ public class GlobalExceptionHandler {
                     ));
         }
 
-
         return ResponseEntity
                 .badRequest()
                 .body(ApiResponse.failure(
@@ -232,10 +214,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // INVALID JSON REQUEST
-    // ==================================================
+    // Invalid JSON request
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleInvalidJson(
@@ -249,10 +228,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // INVALID PATH OR QUERY PARAMETER
-    // ==================================================
+    // Invalid path or query parameter
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(
@@ -263,16 +239,12 @@ public class GlobalExceptionHandler {
                 "Invalid value for parameter: "
                         + exception.getName();
 
-
         return ResponseEntity
                 .badRequest()
                 .body(ApiResponse.failure(message));
     }
 
-
-    // ==================================================
-    // DATABASE CONSTRAINT VIOLATION
-    // ==================================================
+    // Database constraint violation
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleDatabaseError(
@@ -281,7 +253,6 @@ public class GlobalExceptionHandler {
 
         String constraintName =
                 extractConstraintName(exception);
-
 
         String message = switch (constraintName) {
 
@@ -304,13 +275,9 @@ public class GlobalExceptionHandler {
                     "The operation conflicts with existing data";
         };
 
-
         if (constraintName.isEmpty()) {
 
-            log.error(
-                    "Unidentified database integrity violation",
-                    exception
-            );
+            log.error("Unidentified database integrity violation");
 
         } else {
 
@@ -320,27 +287,19 @@ public class GlobalExceptionHandler {
             );
         }
 
-
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ApiResponse.failure(message));
     }
 
-
-    // ==================================================
-    // DATABASE LOCK FAILURE
-    // ==================================================
+    // Database lock failure
 
     @ExceptionHandler(PessimisticLockingFailureException.class)
     public ResponseEntity<ApiResponse<Void>> handleLockFailure(
             PessimisticLockingFailureException exception
     ) {
 
-        log.warn(
-                "Database locking operation failed",
-                exception
-        );
-
+        log.warn("Database locking operation failed");
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
@@ -350,21 +309,14 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // AUTHENTICATION SERVICE FAILURE
-    // ==================================================
+    // Authentication service failure
 
     @ExceptionHandler(AuthenticationServiceException.class)
     public ResponseEntity<ApiResponse<Void>> handleAuthenticationServiceError(
             AuthenticationServiceException exception
     ) {
 
-        log.error(
-                "Authentication service failure",
-                exception
-        );
-
+        log.error("Authentication service failure");
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -373,10 +325,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // AUTHENTICATION FAILURE
-    // ==================================================
+    // Authentication failure
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiResponse<Void>> handleAuthenticationException(
@@ -390,10 +339,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // UNSUPPORTED HTTP METHOD
-    // ==================================================
+    // Unsupported HTTP method
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(
@@ -408,17 +354,13 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    // ==================================================
-    // EXTRACT DATABASE CONSTRAINT NAME
-    // ==================================================
+    // Extract database constraint name
 
     private String extractConstraintName(
             Throwable exception
     ) {
 
         Throwable cause = exception;
-
 
         while (cause != null) {
 
@@ -434,7 +376,6 @@ public class GlobalExceptionHandler {
 
             cause = cause.getCause();
         }
-
 
         return "";
     }

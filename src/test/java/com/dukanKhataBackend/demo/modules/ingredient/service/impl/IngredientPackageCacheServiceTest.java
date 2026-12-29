@@ -24,14 +24,10 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-
 @ExtendWith(MockitoExtension.class)
 class IngredientPackageCacheServiceTest {
 
-
-    // =====================================================
-    // 1. MOCK DEPENDENCIES
-    // =====================================================
+    // Mock dependencies
 
     @Mock
     private IngredientPackageRepository packageRepository;
@@ -42,10 +38,7 @@ class IngredientPackageCacheServiceTest {
     @InjectMocks
     private IngredientPackageCacheService packageCacheService;
 
-
-    // =====================================================
-    // 2. TEST DATA
-    // =====================================================
+    // Test data
 
     private static final Long BUSINESS_ID = 1L;
 
@@ -57,10 +50,7 @@ class IngredientPackageCacheServiceTest {
 
     private IngredientPackageResponse packageResponse;
 
-
-    // =====================================================
-    // 3. PREPARE TEST DATA
-    // =====================================================
+    // Prepare test data
 
     @BeforeEach
     void setUp() {
@@ -80,10 +70,7 @@ class IngredientPackageCacheServiceTest {
         );
     }
 
-
-    // =====================================================
-    // TEST 1: GET ALL INGREDIENT PACKAGES
-    // =====================================================
+    // Test 1: get all ingredient packages
 
     @Test
     @DisplayName("Should retrieve all ingredient packages")
@@ -101,7 +88,6 @@ class IngredientPackageCacheServiceTest {
         when(packageMapper.toResponse(ingredientPackage))
                 .thenReturn(packageResponse);
 
-
         // Act
 
         List<IngredientPackageResponse> result =
@@ -110,7 +96,6 @@ class IngredientPackageCacheServiceTest {
                         INGREDIENT_ID
                 );
 
-
         // Assert
 
         assertNotNull(result);
@@ -118,7 +103,6 @@ class IngredientPackageCacheServiceTest {
         assertEquals(1, result.size());
 
         assertSame(packageResponse, result.get(0));
-
 
         // Verify repository and mapper interactions
 
@@ -132,10 +116,7 @@ class IngredientPackageCacheServiceTest {
                 .toResponse(ingredientPackage);
     }
 
-
-    // =====================================================
-    // TEST 2: GET EMPTY PACKAGE LIST
-    // =====================================================
+    // Test 2: get empty package list
 
     @Test
     @DisplayName("Should return empty list when packages do not exist")
@@ -150,7 +131,6 @@ class IngredientPackageCacheServiceTest {
                 ))
                 .thenReturn(List.of());
 
-
         // Act
 
         List<IngredientPackageResponse> result =
@@ -159,13 +139,11 @@ class IngredientPackageCacheServiceTest {
                         INGREDIENT_ID
                 );
 
-
         // Assert
 
         assertNotNull(result);
 
         assertTrue(result.isEmpty());
-
 
         // Verify
 
@@ -178,10 +156,7 @@ class IngredientPackageCacheServiceTest {
         verifyNoInteractions(packageMapper);
     }
 
-
-    // =====================================================
-    // TEST 3: GET PACKAGE DETAILS
-    // =====================================================
+    // Test 3: get package details
 
     @Test
     @DisplayName("Should retrieve ingredient package by ID")
@@ -200,7 +175,6 @@ class IngredientPackageCacheServiceTest {
         when(packageMapper.toResponse(ingredientPackage))
                 .thenReturn(packageResponse);
 
-
         // Act
 
         IngredientPackageResponse result =
@@ -210,13 +184,11 @@ class IngredientPackageCacheServiceTest {
                         PACKAGE_ID
                 );
 
-
         // Assert
 
         assertNotNull(result);
 
         assertSame(packageResponse, result);
-
 
         // Verify
 
@@ -231,10 +203,7 @@ class IngredientPackageCacheServiceTest {
                 .toResponse(ingredientPackage);
     }
 
-
-    // =====================================================
-    // TEST 4: PACKAGE NOT FOUND
-    // =====================================================
+    // Test 4: package not found
 
     @Test
     @DisplayName("Should throw exception when package does not exist")
@@ -251,7 +220,6 @@ class IngredientPackageCacheServiceTest {
                         INGREDIENT_ID
                 ))
                 .thenReturn(Optional.empty());
-
 
         // Act and Assert
 
@@ -270,7 +238,6 @@ class IngredientPackageCacheServiceTest {
                 exception.getMessage()
         );
 
-
         // Verify
 
         verify(packageRepository, times(1))
@@ -283,10 +250,7 @@ class IngredientPackageCacheServiceTest {
         verifyNoInteractions(packageMapper);
     }
 
-
-    // =====================================================
-    // TEST 5: ACTIVE AND ARCHIVED PACKAGES
-    // =====================================================
+    // Test 5: active and archived packages
 
     @Test
     @DisplayName("Should retrieve both active and archived packages")
@@ -332,7 +296,6 @@ class IngredientPackageCacheServiceTest {
         when(packageMapper.toResponse(archivedPackage))
                 .thenReturn(archivedResponse);
 
-
         // Act
 
         List<IngredientPackageResponse> result =
@@ -341,7 +304,6 @@ class IngredientPackageCacheServiceTest {
                         INGREDIENT_ID
                 );
 
-
         // Assert
 
         assertEquals(2, result.size());
@@ -349,7 +311,6 @@ class IngredientPackageCacheServiceTest {
         assertTrue(result.get(0).active());
 
         assertFalse(result.get(1).active());
-
 
         // Verify
 
@@ -360,10 +321,7 @@ class IngredientPackageCacheServiceTest {
                 .toResponse(archivedPackage);
     }
 
-
-    // =====================================================
-    // TEST 6: BUSINESS AND INGREDIENT ISOLATION PARAMETERS
-    // =====================================================
+    // Test 6: business and ingredient isolation parameters
 
     @Test
     @DisplayName("Should query packages using correct business and ingredient IDs")
@@ -382,7 +340,6 @@ class IngredientPackageCacheServiceTest {
                 ))
                 .thenReturn(List.of());
 
-
         // Act
 
         List<IngredientPackageResponse> result =
@@ -391,13 +348,11 @@ class IngredientPackageCacheServiceTest {
                         anotherIngredientId
                 );
 
-
         // Assert
 
         assertNotNull(result);
 
         assertTrue(result.isEmpty());
-
 
         // Verify correct business and ingredient parameters
 
@@ -406,7 +361,6 @@ class IngredientPackageCacheServiceTest {
                         anotherBusinessId,
                         anotherIngredientId
                 );
-
 
         // Verify original business data was not queried
 

@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.mapper;
 
 import com.dukanKhataBackend.demo.modules.inventory.dto.response.InventoryPageResponse;
@@ -22,7 +21,6 @@ public class StockMovementMapper {
 
     private static final RoundingMode MONEY_ROUNDING =
             RoundingMode.HALF_UP;
-
 
     // Convert one stock movement into a response DTO
 
@@ -86,13 +84,15 @@ public class StockMovementMapper {
         );
     }
 
-
     // Calculate the monetary magnitude of a stock movement
 
     public BigDecimal calculateMovementValue(
             StockMovement stockMovement
     ) {
 
+        if (stockMovement.getMovementAmount() != null) {
+            return stockMovement.getMovementAmount();
+        }
         return stockMovement.getQuantity()
 
                 .abs()
@@ -107,7 +107,6 @@ public class StockMovementMapper {
                 );
     }
 
-
     // Determine whether stock was added
 
     public boolean isStockIn(
@@ -118,7 +117,6 @@ public class StockMovementMapper {
 
                 .compareTo(BigDecimal.ZERO) > 0;
     }
-
 
     // Convert paginated stock movement history
 

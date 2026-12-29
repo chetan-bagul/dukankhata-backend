@@ -16,13 +16,11 @@ import java.util.Optional;
 public interface IngredientRepository
         extends JpaRepository<Ingredient, Long> {
 
-
     // Get all ingredients belonging to a business
 
     List<Ingredient> findAllByBusinessIdOrderByNameAsc(
             Long businessId
     );
-
 
     // Get ingredients based on active status
 
@@ -31,14 +29,12 @@ public interface IngredientRepository
             boolean active
     );
 
-
     // Get ingredients based on base unit
 
     List<Ingredient> findAllByBusinessIdAndBaseUnitOrderByNameAsc(
             Long businessId,
             BaseUnit baseUnit
     );
-
 
     // Get ingredients based on base unit and active status
 
@@ -48,14 +44,12 @@ public interface IngredientRepository
             boolean active
     );
 
-
     // Find a specific ingredient belonging to a business
 
     Optional<Ingredient> findByIdAndBusinessId(
             Long id,
             Long businessId
     );
-
 
     // Find a specific active ingredient
 
@@ -64,14 +58,12 @@ public interface IngredientRepository
             Long businessId
     );
 
-
     // Fetch multiple ingredients in a single database query
 
     List<Ingredient> findAllByBusinessIdAndIdIn(
             Long businessId,
             Collection<Long> ids
     );
-
 
     // Check duplicate ingredient name during creation
 
@@ -86,7 +78,6 @@ public interface IngredientRepository
             @Param("businessId") Long businessId,
             @Param("name") String name
     );
-
 
     // Check duplicate ingredient name during update
     // Exclude the ingredient currently being updated

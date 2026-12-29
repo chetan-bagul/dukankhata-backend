@@ -8,14 +8,12 @@ import java.util.List;
 
 public interface IngredientService {
 
-
     // Create ingredient
 
     IngredientResponse createIngredient(
             Long businessId,
             CreateIngredientRequest request
     );
-
 
     // Retrieve all ingredients with optional status filter
 
@@ -24,14 +22,12 @@ public interface IngredientService {
             Boolean active
     );
 
-
     // Retrieve a specific ingredient
 
     IngredientResponse getIngredientById(
             Long businessId,
             Long ingredientId
     );
-
 
     // Update ingredient
 
@@ -41,14 +37,12 @@ public interface IngredientService {
             UpdateIngredientRequest request
     );
 
-
     // Archive ingredient
 
     IngredientResponse archiveIngredient(
             Long businessId,
             Long ingredientId
     );
-
 
     // Restore ingredient
 

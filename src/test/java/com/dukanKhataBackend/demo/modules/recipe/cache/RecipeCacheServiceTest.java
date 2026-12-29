@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.recipe.cache;
 
 import com.dukanKhataBackend.demo.common.exception.ResourceNotFoundException;
@@ -53,10 +52,7 @@ class RecipeCacheServiceTest {
                     new RecipeMapper(new RecipeIngredientMapper())
             );
 
-
-    // -------------------------------------------------
     // Reusable test fixtures
-    // -------------------------------------------------
 
     private Product createProduct() {
 
@@ -88,10 +84,7 @@ class RecipeCacheServiceTest {
                 .build();
     }
 
-
-    // -------------------------------------------------
     // Test 1: Active recipe retrieval
-    // -------------------------------------------------
 
     @Test
     void shouldReturnActiveRecipe() {
@@ -157,10 +150,7 @@ class RecipeCacheServiceTest {
                 );
     }
 
-
-    // -------------------------------------------------
     // Test 2: Missing active recipe
-    // -------------------------------------------------
 
     @Test
     void shouldThrowExceptionWhenActiveRecipeIsMissing() {
@@ -193,10 +183,7 @@ class RecipeCacheServiceTest {
         verifyNoInteractions(ingredients);
     }
 
-
-    // -------------------------------------------------
     // Test 3: Recipe detail retrieval
-    // -------------------------------------------------
 
     @Test
     void shouldReturnRecipeById() {
@@ -253,11 +240,8 @@ class RecipeCacheServiceTest {
                 );
     }
 
-
-    // -------------------------------------------------
     // Test 4: Missing recipe detail
     // Existing test preserved and strengthened
-    // -------------------------------------------------
 
     @Test
     void missingDetailIsAnExceptionAndDoesNotLoadIngredients() {
@@ -286,11 +270,8 @@ class RecipeCacheServiceTest {
         verifyNoInteractions(ingredients);
     }
 
-
-    // -------------------------------------------------
     // Test 5: Recipe history and bulk snapshot retrieval
     // Existing test preserved and strengthened
-    // -------------------------------------------------
 
     @Test
     void historyLoadsSnapshotsInOneQueryAndKeepsVersionOrder() {
@@ -383,10 +364,7 @@ class RecipeCacheServiceTest {
         verifyNoMoreInteractions(ingredients);
     }
 
-
-    // -------------------------------------------------
     // Test 6: Empty recipe history
-    // -------------------------------------------------
 
     @Test
     void shouldReturnEmptyHistoryWhenNoRecipesExist() {
@@ -415,10 +393,7 @@ class RecipeCacheServiceTest {
         verifyNoInteractions(ingredients);
     }
 
-
-    // -------------------------------------------------
     // Test 7: History without ingredient snapshots
-    // -------------------------------------------------
 
     @Test
     void shouldHandleHistoryWithoutIngredientSnapshots() {
@@ -461,10 +436,7 @@ class RecipeCacheServiceTest {
         );
     }
 
-
-    // -------------------------------------------------
     // Test 8: Volume-based recipe calculation
-    // -------------------------------------------------
 
     @Test
     void shouldCalculateVolumeBasedRecipeResponse() {
@@ -549,9 +521,7 @@ class RecipeCacheServiceTest {
         verifyNoMoreInteractions(ingredients);
     }
 
-    // -------------------------------------------------
     // Test 9: Single recipe JSON serialization
-    // -------------------------------------------------
 
     @Test
     void shouldRoundTripSingleRecipeJson() {
@@ -609,11 +579,8 @@ class RecipeCacheServiceTest {
         );
     }
 
-
-    // -------------------------------------------------
     // Test 10: Recipe history JSON serialization
     // Existing test preserved
-    // -------------------------------------------------
 
     @Test
     void typedHistoryJsonRoundTripsNestedSnapshotsAndTime() {

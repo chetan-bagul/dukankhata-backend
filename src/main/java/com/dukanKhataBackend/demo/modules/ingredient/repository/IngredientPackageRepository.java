@@ -15,19 +15,13 @@ import java.util.Optional;
 public interface IngredientPackageRepository
         extends JpaRepository<IngredientPackage, Long> {
 
-
-    // =====================================================
-    // 1. GET ALL PACKAGES BELONGING TO A BUSINESS
-    // =====================================================
+    // Get all packages belonging to a business
 
     List<IngredientPackage> findAllByBusinessIdOrderByPackageNameAsc(
             Long businessId
     );
 
-
-    // =====================================================
-    // 2. GET ALL PACKAGES OF A SPECIFIC INGREDIENT
-    // =====================================================
+    // Get all packages of a specific ingredient
 
     List<IngredientPackage>
     findAllByBusinessIdAndIngredientIdOrderByPackageNameAsc(
@@ -35,10 +29,7 @@ public interface IngredientPackageRepository
             Long ingredientId
     );
 
-
-    // =====================================================
-    // 3. GET ACTIVE OR ARCHIVED PACKAGES
-    // =====================================================
+    // Get active or archived packages
 
     List<IngredientPackage>
     findAllByBusinessIdAndIngredientIdAndActiveOrderByPackageNameAsc(
@@ -47,20 +38,14 @@ public interface IngredientPackageRepository
             boolean active
     );
 
-
-    // =====================================================
-    // 4. FIND PACKAGE BELONGING TO A BUSINESS
-    // =====================================================
+    // Find package belonging to a business
 
     Optional<IngredientPackage> findByIdAndBusinessId(
             Long id,
             Long businessId
     );
 
-
-    // =====================================================
-    // 5. FIND PACKAGE BELONGING TO BUSINESS AND INGREDIENT
-    // =====================================================
+    // Find package belonging to business and ingredient
 
     Optional<IngredientPackage>
     findByIdAndBusinessIdAndIngredientId(
@@ -69,10 +54,7 @@ public interface IngredientPackageRepository
             Long ingredientId
     );
 
-
-    // =====================================================
-    // 6. FIND SPECIFIC ACTIVE PACKAGE
-    // =====================================================
+    // Find specific active package
 
     Optional<IngredientPackage>
     findByIdAndBusinessIdAndIngredientIdAndActiveTrue(
@@ -81,40 +63,28 @@ public interface IngredientPackageRepository
             Long ingredientId
     );
 
-
-    // =====================================================
-    // 7. FETCH MULTIPLE PACKAGES IN ONE DATABASE QUERY
-    // =====================================================
+    // Fetch multiple packages in one database query
 
     List<IngredientPackage> findAllByBusinessIdAndIdIn(
             Long businessId,
             Collection<Long> ids
     );
 
-
-    // =====================================================
-    // 8. CHECK WHETHER INGREDIENT HAS ANY PACKAGES
-    // =====================================================
+    // Check whether ingredient has any packages
 
     boolean existsByBusinessIdAndIngredientId(
             Long businessId,
             Long ingredientId
     );
 
-
-    // =====================================================
-    // 9. CHECK WHETHER INGREDIENT HAS ACTIVE PACKAGES
-    // =====================================================
+    // Check whether ingredient has active packages
 
     boolean existsByBusinessIdAndIngredientIdAndActiveTrue(
             Long businessId,
             Long ingredientId
     );
 
-
-    // =====================================================
-    // 10. CHECK DUPLICATE PACKAGE NAME DURING CREATION
-    // =====================================================
+    // Check duplicate package name during creation
 
     @Query("""
             SELECT CASE WHEN COUNT(p) > 0
@@ -131,10 +101,7 @@ public interface IngredientPackageRepository
             @Param("packageName") String packageName
     );
 
-
-    // =====================================================
-    // 11. CHECK DUPLICATE PACKAGE NAME DURING UPDATE
-    // =====================================================
+    // Check duplicate package name during update
 
     @Query("""
             SELECT CASE WHEN COUNT(p) > 0
@@ -153,10 +120,7 @@ public interface IngredientPackageRepository
             @Param("packageId") Long packageId
     );
 
-
-    // =====================================================
-    // 12. COMPATIBILITY METHOD FOR PACKAGE CREATION
-    // =====================================================
+    // Compatibility method for package creation
 
     default boolean
     existsByBusinessIdAndIngredientIdAndNormalizedPackageName(
@@ -172,10 +136,7 @@ public interface IngredientPackageRepository
         );
     }
 
-
-    // =====================================================
-    // 13. COMPATIBILITY METHOD FOR PACKAGE UPDATE
-    // =====================================================
+    // Compatibility method for package update
 
     default boolean
     existsByBusinessIdAndIngredientIdAndNormalizedPackageNameExcludingPackage(

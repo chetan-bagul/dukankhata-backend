@@ -54,10 +54,7 @@ public class IngredientPackageServiceImpl
 
     private final IngredientPackageCacheService packageCacheService;
 
-
-    // =====================================================
-    // 1. CREATE INGREDIENT PACKAGE
-    // =====================================================
+    // Create ingredient package
 
     @Override
     @Transactional
@@ -71,7 +68,6 @@ public class IngredientPackageServiceImpl
 
         businessAccess.lockActiveBusiness(businessId);
 
-
         // Load ingredient directly from PostgreSQL.
 
         Ingredient ingredient =
@@ -79,7 +75,6 @@ public class IngredientPackageServiceImpl
                         businessId,
                         ingredientId
                 );
-
 
         // Validate request.
 
@@ -98,7 +93,6 @@ public class IngredientPackageServiceImpl
                 request.quantityPerPackage()
         );
 
-
         // Check duplicate package name.
 
         boolean duplicate =
@@ -115,7 +109,6 @@ public class IngredientPackageServiceImpl
             );
         }
 
-
         // Create package entity.
 
         IngredientPackage ingredientPackage =
@@ -130,14 +123,12 @@ public class IngredientPackageServiceImpl
                         .active(true)
                         .build();
 
-
         // Save package in PostgreSQL.
 
         IngredientPackage savedPackage =
                 packageRepository.saveAndFlush(
                         ingredientPackage
                 );
-
 
         // Request list cache eviction.
         // Actual eviction occurs after transaction commit.
@@ -157,10 +148,7 @@ public class IngredientPackageServiceImpl
         return packageMapper.toResponse(savedPackage);
     }
 
-
-    // =====================================================
-    // 2. GET ALL INGREDIENT PACKAGES
-    // =====================================================
+    // Get all ingredient packages
 
     @Override
     public List<IngredientPackageResponse> getAllPackages(
@@ -175,14 +163,12 @@ public class IngredientPackageServiceImpl
                 businessId
         );
 
-
         // Verify ingredient belongs to this business.
 
         requireIngredient(
                 businessId,
                 ingredientId
         );
-
 
         // Retrieve complete package list from cache.
 
@@ -192,13 +178,11 @@ public class IngredientPackageServiceImpl
                         ingredientId
                 );
 
-
         // Return complete list when no filter is supplied.
 
         if (active == null) {
             return packages;
         }
-
 
         // Filter active or archived packages.
 
@@ -210,10 +194,7 @@ public class IngredientPackageServiceImpl
                 .toList();
     }
 
-
-    // =====================================================
-    // 3. GET INGREDIENT PACKAGE BY ID
-    // =====================================================
+    // Get ingredient package by ID
 
     @Override
     public IngredientPackageResponse getPackageById(
@@ -228,7 +209,6 @@ public class IngredientPackageServiceImpl
                 businessId
         );
 
-
         // Validate parent ingredient.
 
         requireIngredient(
@@ -237,7 +217,6 @@ public class IngredientPackageServiceImpl
         );
 
         validatePackageId(packageId);
-
 
         // Retrieve package details from Redis or PostgreSQL.
 
@@ -248,10 +227,7 @@ public class IngredientPackageServiceImpl
         );
     }
 
-
-    // =====================================================
-    // 4. UPDATE INGREDIENT PACKAGE
-    // =====================================================
+    // Update ingredient package
 
     @Override
     @Transactional
@@ -266,14 +242,12 @@ public class IngredientPackageServiceImpl
                 businessId
         );
 
-
         // Ingredient must be active.
 
         requireActiveIngredient(
                 businessId,
                 ingredientId
         );
-
 
         // Always load current package from PostgreSQL.
 
@@ -284,7 +258,6 @@ public class IngredientPackageServiceImpl
                         packageId
                 );
 
-
         // Archived packages cannot be updated.
 
         if (!ingredientPackage.isActive()) {
@@ -292,7 +265,6 @@ public class IngredientPackageServiceImpl
                     "Archived ingredient package cannot be updated"
             );
         }
-
 
         // Validate request.
 
@@ -311,7 +283,6 @@ public class IngredientPackageServiceImpl
                 request.quantityPerPackage()
         );
 
-
         // Check duplicate name excluding current package.
 
         boolean duplicate =
@@ -329,7 +300,6 @@ public class IngredientPackageServiceImpl
             );
         }
 
-
         // Update allowed fields.
         // Base unit remains unchanged.
 
@@ -341,14 +311,12 @@ public class IngredientPackageServiceImpl
                 request.quantityPerPackage()
         );
 
-
         // Save updated package.
 
         IngredientPackage savedPackage =
                 packageRepository.saveAndFlush(
                         ingredientPackage
                 );
-
 
         // Invalidate list and details after successful commit.
 
@@ -368,10 +336,7 @@ public class IngredientPackageServiceImpl
         return packageMapper.toResponse(savedPackage);
     }
 
-
-    // =====================================================
-    // 5. ARCHIVE INGREDIENT PACKAGE
-    // =====================================================
+    // Archive ingredient package
 
     @Override
     @Transactional
@@ -390,7 +355,6 @@ public class IngredientPackageServiceImpl
                 ingredientId
         );
 
-
         // Retrieve package from PostgreSQL.
 
         IngredientPackage ingredientPackage =
@@ -399,7 +363,6 @@ public class IngredientPackageServiceImpl
                         ingredientId,
                         packageId
                 );
-
 
         // Return current state if already archived.
 
@@ -410,7 +373,6 @@ public class IngredientPackageServiceImpl
             );
         }
 
-
         // Soft archive package.
 
         ingredientPackage.setActive(false);
@@ -419,7 +381,6 @@ public class IngredientPackageServiceImpl
                 packageRepository.saveAndFlush(
                         ingredientPackage
                 );
-
 
         // Invalidate related cache entries.
 
@@ -439,10 +400,7 @@ public class IngredientPackageServiceImpl
         return packageMapper.toResponse(savedPackage);
     }
 
-
-    // =====================================================
-    // 6. RESTORE INGREDIENT PACKAGE
-    // =====================================================
+    // Restore ingredient package
 
     @Override
     @Transactional
@@ -456,7 +414,6 @@ public class IngredientPackageServiceImpl
                 businessId
         );
 
-
         // Cannot restore package under archived ingredient.
 
         requireActiveIngredient(
@@ -464,14 +421,12 @@ public class IngredientPackageServiceImpl
                 ingredientId
         );
 
-
         IngredientPackage ingredientPackage =
                 requirePackage(
                         businessId,
                         ingredientId,
                         packageId
                 );
-
 
         // Return current state if already active.
 
@@ -482,7 +437,6 @@ public class IngredientPackageServiceImpl
             );
         }
 
-
         // Restore package.
 
         ingredientPackage.setActive(true);
@@ -491,7 +445,6 @@ public class IngredientPackageServiceImpl
                 packageRepository.saveAndFlush(
                         ingredientPackage
                 );
-
 
         // Invalidate package list and details.
 
@@ -511,10 +464,7 @@ public class IngredientPackageServiceImpl
         return packageMapper.toResponse(savedPackage);
     }
 
-
-    // =====================================================
-    // 7. REQUIRE INGREDIENT
-    // =====================================================
+    // Require ingredient
 
     private Ingredient requireIngredient(
             Long businessId,
@@ -535,10 +485,7 @@ public class IngredientPackageServiceImpl
                 );
     }
 
-
-    // =====================================================
-    // 8. REQUIRE ACTIVE INGREDIENT
-    // =====================================================
+    // Require active ingredient
 
     private Ingredient requireActiveIngredient(
             Long businessId,
@@ -561,10 +508,7 @@ public class IngredientPackageServiceImpl
         return ingredient;
     }
 
-
-    // =====================================================
-    // 9. REQUIRE INGREDIENT PACKAGE
-    // =====================================================
+    // Require ingredient package
 
     private IngredientPackage requirePackage(
             Long businessId,
@@ -587,10 +531,7 @@ public class IngredientPackageServiceImpl
                 );
     }
 
-
-    // =====================================================
-    // 10. VALIDATE INGREDIENT ID
-    // =====================================================
+    // Validate ingredient ID
 
     private void validateIngredientId(
             Long ingredientId
@@ -604,10 +545,7 @@ public class IngredientPackageServiceImpl
         }
     }
 
-
-    // =====================================================
-    // 11. VALIDATE PACKAGE ID
-    // =====================================================
+    // Validate package ID
 
     private void validatePackageId(
             Long packageId
@@ -621,10 +559,7 @@ public class IngredientPackageServiceImpl
         }
     }
 
-
-    // =====================================================
-    // 12. VALIDATE PACKAGE NAME
-    // =====================================================
+    // Validate package name
 
     private String validatePackageName(
             String packageName
@@ -650,10 +585,7 @@ public class IngredientPackageServiceImpl
         return normalizedName;
     }
 
-
-    // =====================================================
-    // 13. VALIDATE PACKAGE QUANTITY
-    // =====================================================
+    // Validate package quantity
 
     private void validateQuantity(
             BigDecimal quantity

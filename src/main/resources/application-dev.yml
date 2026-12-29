@@ -9,5 +9,7 @@ spring:
         enabled: ${REDIS_SSL:false}
 
 app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174}
   session:
     cookie-secure: ${COOKIE_SECURE:false}

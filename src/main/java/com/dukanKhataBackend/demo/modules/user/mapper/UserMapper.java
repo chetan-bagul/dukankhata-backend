@@ -1,8 +1,7 @@
-
 package com.dukanKhataBackend.demo.modules.user.mapper;
 
-import com.dukanKhataBackend.demo.modules.user.entity.User;
 import com.dukanKhataBackend.demo.modules.user.dto.response.UserResponse;
+import com.dukanKhataBackend.demo.modules.user.entity.User;
 
 import org.springframework.stereotype.Component;
 

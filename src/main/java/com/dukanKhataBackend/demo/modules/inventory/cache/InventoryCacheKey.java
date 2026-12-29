@@ -21,7 +21,6 @@ public final class InventoryCacheKey {
         return "business:" + businessId;
     }
 
-
     // Individual inventory item key.
 
     public static String item(
@@ -39,14 +38,12 @@ public final class InventoryCacheKey {
                 + inventoryItemId;
     }
 
-
     // Inventory summary key.
 
     public static String summary(Long businessId) {
 
         return business(businessId);
     }
-
 
     // Paginated inventory list key.
 

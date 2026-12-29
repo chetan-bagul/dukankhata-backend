@@ -1,0 +1,13 @@
+api.example.org {
+    @allowed path /api/v1/* /actuator/health
+    handle @allowed {
+        reverse_proxy 127.0.0.1:8080 {
+            header_up -Forwarded
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto https
+        }
+    }
+    handle {
+        respond 404
+    }
+}

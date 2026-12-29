@@ -26,7 +26,6 @@ public class RecipeBusinessAccess {
 
     private final EntityManager entityManager;
 
-
     // Validate business ownership for read operations
 
     public Business requireOwnedBusiness(
@@ -37,7 +36,6 @@ public class RecipeBusinessAccess {
                 businessId
         );
     }
-
 
     // Validate ownership and active business status
 
@@ -52,7 +50,6 @@ public class RecipeBusinessAccess {
 
         return business;
     }
-
 
     // Lock the business during management write operations
 
@@ -76,7 +73,6 @@ public class RecipeBusinessAccess {
                                 )
                         );
 
-
         // Refresh the entity after acquiring the lock
         // to avoid using an outdated managed entity
 
@@ -89,7 +85,6 @@ public class RecipeBusinessAccess {
 
         return lockedBusiness;
     }
-
 
     // Common active business validation
 

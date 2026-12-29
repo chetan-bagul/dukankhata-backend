@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.product.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
@@ -10,34 +9,29 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 public record UpdateProductRequest(
-
         @NotBlank(message = "Product name is required")
-        @Size(
-                max = 150,
-                message = "Product name must not exceed 150 characters"
-        )
-        String name,
-
-
+                @Size(max = 150, message = "Product name must not exceed 150 characters")
+                String name,
         @NotBlank(message = "Selling unit is required")
-        @Size(
-                max = 50,
-                message = "Selling unit must not exceed 50 characters"
-        )
-        String sellingUnit,
-
-
+                @Size(max = 50, message = "Selling unit must not exceed 50 characters")
+                String sellingUnit,
         @NotNull(message = "Selling price is required")
-        @DecimalMin(
-                value = "0.01",
-                message = "Selling price must be at least 0.01"
-        )
-        @Digits(
-                integer = 10,
-                fraction = 2,
-                message = "Selling price must have up to 10 integer digits and 2 decimal places"
-        )
-        BigDecimal sellingPrice
-
-) {
+                @DecimalMin(value = "0.01", message = "Selling price must be at least 0.01")
+                @Digits(
+                        integer = 10,
+                        fraction = 2,
+                        message =
+                                "Selling price must have up to 10 integer digits and 2 decimal places")
+                BigDecimal sellingPrice,
+        String inventoryPolicy,
+        @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal estimatedUnitCost,
+        @Size(max = 50)
+                java.util.Map<
+                                @NotNull Long,
+                                @NotNull @DecimalMin("0.001") @Digits(integer = 12, fraction = 3)
+                                BigDecimal>
+                        cupIngredients) {
+    public UpdateProductRequest(String name, String sellingUnit, BigDecimal sellingPrice) {
+        this(name, sellingUnit, sellingPrice, null, null, null);
+    }
 }

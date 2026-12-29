@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -45,6 +46,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         properties = "app.cors.allowed-origins=http://localhost:3000")
 @Import(SecurityConfig.class)
 class InventoryControllerTest {
+    @MockitoBean com.dukanKhataBackend.demo.modules.user.repository.UserRepository users;
+
+    @org.junit.jupiter.api.BeforeEach
+    void activeOwner() {
+        when(users.findById(99L)).thenReturn(Optional.of(
+                com.dukanKhataBackend.demo.modules.user.entity.User.builder().id(99L).build()));
+    }
+
 
     private static final String BASE = "/api/v1/businesses/1/inventory";
     private static final String ITEMS = BASE + "/items";
@@ -72,7 +81,7 @@ class InventoryControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean InventoryService service;
 
-    // 1. Initialization returns HTTP 201 and the existing response envelope.
+    // Initialization returns HTTP 201 and the existing response envelope.
     @Test
     void initializesInventory() throws Exception {
         when(service.initializeInventory(eq(1L), any())).thenReturn(item());
@@ -90,7 +99,7 @@ class InventoryControllerTest {
                 new OpeningStockRequest(number("5"), number("300"), 30L), number("1000")));
     }
 
-    // 2. Ingredient tracking updates use the actual ingredient ID.
+    // Ingredient tracking updates use the actual ingredient ID.
     @Test
     void updatesTracking() throws Exception {
         when(service.updateIngredientTracking(eq(1L), eq(10L), any()))
@@ -108,7 +117,7 @@ class InventoryControllerTest {
                 new UpdateIngredientTrackingRequest(true, null, null, null));
     }
 
-    // 3. Never-tracked ingredients do not require dummy inventory rows.
+    // Never-tracked ingredients do not require dummy inventory rows.
     @Test
     void disablingNeverTrackedIngredientReturnsSuccessfulNullData() throws Exception {
         when(service.updateIngredientTracking(eq(1L), eq(10L), any()))
@@ -127,7 +136,7 @@ class InventoryControllerTest {
                 new UpdateIngredientTrackingRequest(false, null, null, null));
     }
 
-    // 4. Adjustment delegates signed-direction decisions to the service.
+    // Adjustment delegates signed-direction decisions to the service.
     @Test
     void recordsManualAdjustment() throws Exception {
         when(service.adjustStock(eq(1L), eq(20L), any())).thenReturn(item());
@@ -141,7 +150,7 @@ class InventoryControllerTest {
                 StockMovementType.ADJUSTMENT_OUT, number("500"), null, "Physical count"));
     }
 
-    // 5. Wastage delegates to the dedicated loss operation.
+    // Wastage delegates to the dedicated loss operation.
     @Test
     void recordsWastage() throws Exception {
         when(service.recordStockLoss(eq(1L), eq(20L), any())).thenReturn(item());
@@ -157,7 +166,7 @@ class InventoryControllerTest {
                 StockMovementType.WASTAGE, number("250"), null, "Spillage"));
     }
 
-    // 6. Damage uses the same loss API, a different movement type.
+    // Damage uses the same loss API, a different movement type.
     @Test
     void recordsDamage() throws Exception {
         when(service.recordStockLoss(eq(1L), eq(20L), any())).thenReturn(item());
@@ -173,7 +182,7 @@ class InventoryControllerTest {
                 StockMovementType.DAMAGE, number("100"), null, "Broken container"));
     }
 
-    // 7. Threshold changes have their own endpoint.
+    // Threshold changes have their own endpoint.
     @Test
     void updatesMinimumStock() throws Exception {
         when(service.updateMinimumStock(eq(1L), eq(20L), any())).thenReturn(item());
@@ -189,7 +198,7 @@ class InventoryControllerTest {
         verify(service).updateMinimumStock(1L, 20L, new UpdateMinimumStockRequest(number("1000")));
     }
 
-    // 8. GET requests do not require a CSRF token.
+    // GET requests do not require a CSRF token.
     @Test
     void retrievesInventoryById() throws Exception {
         when(service.getInventoryItem(1L, 20L)).thenReturn(item());
@@ -202,7 +211,7 @@ class InventoryControllerTest {
         verify(service).getInventoryItem(1L, 20L);
     }
 
-    // 9. Retrieve stock directly from its ingredient ID.
+    // Retrieve stock directly from its ingredient ID.
     @Test
     void retrievesInventoryByIngredientId() throws Exception {
         when(service.getIngredientInventory(1L, 10L)).thenReturn(Optional.of(item()));
@@ -214,7 +223,7 @@ class InventoryControllerTest {
         verify(service).getIngredientInventory(1L, 10L);
     }
 
-    // 10. A valid uninitialized ingredient returns success with null data.
+    // A valid uninitialized ingredient returns success with null data.
     @Test
     void missingIngredientStockIsNotAnError() throws Exception {
         when(service.getIngredientInventory(1L, 10L)).thenReturn(Optional.empty());
@@ -225,7 +234,7 @@ class InventoryControllerTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
-    // 11. Product ID is not confused with inventory ID.
+    // Product ID is not confused with inventory ID.
     @Test
     void retrievesInventoryByProductId() throws Exception {
         when(service.getProductInventory(1L, 50L)).thenReturn(Optional.empty());
@@ -237,7 +246,7 @@ class InventoryControllerTest {
         verify(service).getProductInventory(1L, 50L);
     }
 
-    // 12. The existing filter DTO supplies default pagination values.
+    // The existing filter DTO supplies default pagination values.
     @Test
     void usesDefaultPagination() throws Exception {
         when(service.getInventory(eq(1L), any())).thenReturn(itemPage());
@@ -253,7 +262,7 @@ class InventoryControllerTest {
                 new InventoryFilterRequest(null, false, false, 0, 10, "id", "ASC"));
     }
 
-    // 13. Query parameters map to the existing filter record.
+    // Query parameters map to the existing filter record.
     @Test
     void forwardsInventoryFilters() throws Exception {
         when(service.getInventory(eq(1L), any())).thenReturn(itemPage());
@@ -272,7 +281,7 @@ class InventoryControllerTest {
                 InventoryItemType.INGREDIENT, true, true, 2, 5, "currentQuantity", "DESC"));
     }
 
-    // 14. The dedicated low-stock route forces lowStockOnly = true.
+    // The dedicated low-stock route forces lowStockOnly = true.
     @Test
     void retrievesLowStock() throws Exception {
         when(service.getLowStockItems(eq(1L), any())).thenReturn(itemPage());
@@ -286,7 +295,7 @@ class InventoryControllerTest {
                 InventoryItemType.PRODUCT, true, true, 0, 10, "id", "ASC"));
     }
 
-    // 15. Summary returns the existing operational aggregate DTO.
+    // Summary returns the existing operational aggregate DTO.
     @Test
     void retrievesSummary() throws Exception {
         when(service.getInventorySummary(1L)).thenReturn(
@@ -300,7 +309,7 @@ class InventoryControllerTest {
         verify(service).getInventorySummary(1L);
     }
 
-    // 16. History defaults do not invent a date range.
+    // History defaults do not invent a date range.
     @Test
     void retrievesMovementHistoryWithDefaults() throws Exception {
         when(service.getStockMovements(eq(1L), any())).thenReturn(movementPage());
@@ -313,7 +322,7 @@ class InventoryControllerTest {
                 new StockMovementFilterRequest(null, null, null, null, 0, 10));
     }
 
-    // 17. Dates are interpreted as ISO LocalDate before being passed to the service.
+    // Dates are interpreted as ISO LocalDate before being passed to the service.
     @Test
     void forwardsMovementDateAndTypeFilters() throws Exception {
         when(service.getStockMovements(eq(1L), any())).thenReturn(movementPage());
@@ -331,7 +340,7 @@ class InventoryControllerTest {
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 18), 1, 12));
     }
 
-    // 18. Retrieve a movement using its own ID.
+    // Retrieve a movement using its own ID.
     @Test
     void retrievesMovementById() throws Exception {
         when(service.getStockMovement(1L, 40L)).thenReturn(movement());
@@ -342,7 +351,7 @@ class InventoryControllerTest {
                 .andExpect(jsonPath("$.data.quantityAfter").value(5000));
     }
 
-    // 19. Authentication is mandatory for reads.
+    // Authentication is mandatory for reads.
     @Test
     void rejectsAnonymousRead() throws Exception {
         mvc.perform(get(ITEMS))
@@ -351,7 +360,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 20. Even with a valid CSRF token, anonymous writes are forbidden by authentication.
+    // Even with a valid CSRF token, anonymous writes are forbidden by authentication.
     @Test
     void rejectsAnonymousWrite() throws Exception {
         mvc.perform(post(ITEMS).with(csrf().asHeader())
@@ -360,7 +369,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 21. A logged-in session still requires a CSRF token on POST.
+    // A logged-in session still requires a CSRF token on POST.
     @Test
     void rejectsWriteWithoutCsrf() throws Exception {
         mvc.perform(post(ITEMS).with(owner())
@@ -370,7 +379,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 22. PATCH is protected against invalid CSRF tokens as well.
+    // PATCH is protected against invalid CSRF tokens as well.
     @Test
     void rejectsInvalidCsrfForTrackingPatch() throws Exception {
         mvc.perform(patch(TRACKING).with(owner()).with(csrf().asHeader().useInvalidToken())
@@ -382,7 +391,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 23. Invalid business IDs are rejected in controller method validation.
+    // Invalid business IDs are rejected in controller method validation.
     @Test
     void rejectsNonPositiveBusinessId() throws Exception {
         mvc.perform(get("/api/v1/businesses/0/inventory/items").with(owner()))
@@ -390,7 +399,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 24. Invalid inventory item IDs do not reach the service.
+    // Invalid inventory item IDs do not reach the service.
     @Test
     void rejectsNonPositiveInventoryId() throws Exception {
         mvc.perform(get(ITEMS + "/0").with(owner()))
@@ -398,7 +407,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 25. Request body validation blocks invalid opening quantity.
+    // Request body validation blocks invalid opening quantity.
     @Test
     void rejectsNegativeOpeningStock() throws Exception {
         mvc.perform(post(ITEMS).with(owner()).with(csrf().asHeader())
@@ -408,7 +417,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 26. Opening stock cannot specify two item references.
+    // Opening stock cannot specify two item references.
     @Test
     void rejectsAmbiguousInventoryReferences() throws Exception {
         mvc.perform(post(ITEMS).with(owner()).with(csrf().asHeader())
@@ -418,7 +427,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 27. Adjustment endpoints cannot perform a purchase.
+    // Adjustment endpoints cannot perform a purchase.
     @Test
     void rejectsDisallowedAdjustmentType() throws Exception {
         mvc.perform(post(ITEM + "/adjustments").with(owner()).with(csrf().asHeader())
@@ -428,7 +437,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 28. A loss requires a nonblank reason.
+    // A loss requires a nonblank reason.
     @Test
     void rejectsBlankLossReason() throws Exception {
         mvc.perform(post(ITEM + "/losses").with(owner()).with(csrf().asHeader())
@@ -440,7 +449,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 29. Page sizes are capped before reaching the database.
+    // Page sizes are capped before reaching the database.
     @Test
     void rejectsOversizedPage() throws Exception {
         mvc.perform(get(ITEMS).with(owner()).param("size", "101"))
@@ -448,7 +457,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 30. Sorting is whitelist validated.
+    // Sorting is whitelist validated.
     @Test
     void rejectsUnsupportedSortField() throws Exception {
         mvc.perform(get(ITEMS).with(owner()).param("sortBy", "passwordHash"))
@@ -456,7 +465,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 31. Invalid enum values fail input conversion.
+    // Invalid enum values fail input conversion.
     @Test
     void rejectsInvalidInventoryType() throws Exception {
         mvc.perform(get(ITEMS).with(owner()).param("itemType", "OTHER"))
@@ -464,7 +473,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 32. Malformed dates fail before the service is called.
+    // Malformed dates fail before the service is called.
     @Test
     void rejectsMalformedMovementDate() throws Exception {
         mvc.perform(get(MOVEMENTS).with(owner()).param("startDate", "18-12-2026"))
@@ -472,7 +481,7 @@ class InventoryControllerTest {
         verifyNoInteractions(service);
     }
 
-    // 33. The existing service owns cross-field date validation.
+    // The existing service owns cross-field date validation.
     @Test
     void mapsInvalidDateRangeBusinessFailure() throws Exception {
         when(service.getStockMovements(eq(1L), any()))
@@ -485,7 +494,7 @@ class InventoryControllerTest {
                 .andExpect(jsonPath("$.success").value(false));
     }
 
-    // 34. Ownership denial from the service maps to 404, not a resource leak.
+    // Ownership denial from the service maps to 404, not a resource leak.
     @Test
     void mapsForeignBusinessDenial() throws Exception {
         when(service.getInventoryItem(1L, 20L))
@@ -496,7 +505,7 @@ class InventoryControllerTest {
                 .andExpect(jsonPath("$.success").value(false));
     }
 
-    // 35. Duplicate initialization maps to HTTP 409.
+    // Duplicate initialization maps to HTTP 409.
     @Test
     void mapsDuplicateInventoryConflict() throws Exception {
         when(service.initializeInventory(eq(1L), any()))
@@ -507,7 +516,7 @@ class InventoryControllerTest {
                 .andExpect(status().isConflict());
     }
 
-    // 36. Business validation failures (including insufficient stock) map to 400.
+    // Business validation failures (including insufficient stock) map to 400.
     @Test
     void mapsInsufficientStock() throws Exception {
         when(service.adjustStock(eq(1L), eq(20L), any()))
@@ -519,7 +528,7 @@ class InventoryControllerTest {
                 .andExpect(jsonPath("$.message").value("Insufficient stock"));
     }
 
-    // 37. Inventory optimistic locking conflicts have a safe retry message.
+    // Inventory optimistic locking conflicts have a safe retry message.
     @Test
     void mapsOptimisticLockConflict() throws Exception {
         when(service.adjustStock(eq(1L), eq(20L), any()))
@@ -531,7 +540,7 @@ class InventoryControllerTest {
                 .andExpect(jsonPath("$.message").value("Inventory has changed. Refresh the data and try again."));
     }
 
-    // 38. The existing global handler still handles pessimistic lock failures.
+    // The existing global handler still handles pessimistic lock failures.
     @Test
     void mapsPessimisticLockConflict() throws Exception {
         when(service.adjustStock(eq(1L), eq(20L), any()))
@@ -543,7 +552,7 @@ class InventoryControllerTest {
                 .andExpect(jsonPath("$.success").value(false));
     }
 
-    // 39. Frontend credentialed preflight follows the existing CORS configuration.
+    // Frontend credentialed preflight follows the existing CORS configuration.
     @Test
     void allowsConfiguredFrontendOrigin() throws Exception {
         mvc.perform(options(ITEM + "/adjustments")
@@ -555,7 +564,7 @@ class InventoryControllerTest {
                 .andExpect(header().string(ACCESS_CONTROL_ALLOW_CREDENTIALS, "true"));
     }
 
-    // 40. No destructive inventory deletion route exists.
+    // No destructive inventory deletion route exists.
     @Test
     void doesNotExposeDeleteInventory() throws Exception {
         mvc.perform(delete(ITEM).with(owner()).with(csrf().asHeader()))
@@ -565,7 +574,9 @@ class InventoryControllerTest {
 
     private static RequestPostProcessor owner() {
         return authentication(UsernamePasswordAuthenticationToken.authenticated(
-                new SessionPrincipal(99L, "owner@example.test"), null, List.of()));
+                new SessionPrincipal(99L, "owner@example.test"),
+                null,
+                List.of(new SimpleGrantedAuthority("ROLE_OWNER"))));
     }
 
     private static InventoryItemResponse item() {

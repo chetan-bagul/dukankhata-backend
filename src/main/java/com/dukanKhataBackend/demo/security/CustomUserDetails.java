@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.security;
 
 import com.dukanKhataBackend.demo.modules.user.entity.User;
@@ -21,14 +20,9 @@ public class CustomUserDetails implements UserDetails {
     private final User user;
 
     @Override
-    public Collection<? extends GrantedAuthority>
-    getAuthorities() {
+    public Collection<? extends GrantedAuthority> getAuthorities() {
 
-        return List.of(
-                new SimpleGrantedAuthority(
-                        "ROLE_" + user.getRole().name()
-                )
-        );
+        return List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
     }
 
     @Override
