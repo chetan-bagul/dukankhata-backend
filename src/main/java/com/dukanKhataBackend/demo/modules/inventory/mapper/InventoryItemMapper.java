@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.mapper;
 
 import com.dukanKhataBackend.demo.modules.inventory.dto.response.InventoryItemResponse;
@@ -22,7 +21,6 @@ public class InventoryItemMapper {
 
     private static final RoundingMode MONEY_ROUNDING =
             RoundingMode.HALF_UP;
-
 
     // Convert one inventory entity into a response DTO
 
@@ -103,7 +101,6 @@ public class InventoryItemMapper {
         );
     }
 
-
     // Calculate the current monetary value of stock
 
     public BigDecimal calculateInventoryValue(
@@ -121,7 +118,6 @@ public class InventoryItemMapper {
                         MONEY_ROUNDING
                 );
     }
-
 
     // Check whether an operational item has low stock
 
@@ -146,7 +142,6 @@ public class InventoryItemMapper {
                 ) <= 0;
     }
 
-
     // Check whether an operational item has no stock
 
     public boolean isOutOfStock(
@@ -167,7 +162,6 @@ public class InventoryItemMapper {
 
                 .compareTo(BigDecimal.ZERO) == 0;
     }
-
 
     // Convert a page of inventory entities into response DTOs
 

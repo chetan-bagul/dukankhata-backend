@@ -22,14 +22,12 @@ public interface RecipeIngredientRepository
             Long recipeId
     );
 
-
     // Fetch ingredients for multiple recipes
 
     List<RecipeIngredient> findAllByBusinessIdAndRecipeIdInOrderByRecipeIdAscIdAsc(
             Long businessId,
             Collection<Long> recipeIds
     );
-
 
     // Get a particular recipe ingredient
 
@@ -39,7 +37,6 @@ public interface RecipeIngredientRepository
             Long recipeId
     );
 
-
     // Check whether an ingredient is already in a recipe
 
     boolean existsByBusinessIdAndRecipeIdAndIngredientId(
@@ -48,14 +45,12 @@ public interface RecipeIngredientRepository
             Long ingredientId
     );
 
-
     // Count ingredients in a recipe
 
     long countByBusinessIdAndRecipeId(
             Long businessId,
             Long recipeId
     );
-
 
     // Check whether an ingredient has recipe history
 
@@ -64,14 +59,12 @@ public interface RecipeIngredientRepository
             Long ingredientId
     );
 
-
     // Check whether a package has recipe history
 
     boolean existsByBusinessIdAndPackageId(
             Long businessId,
             Long packageId
     );
-
 
     // Check whether an ingredient is used in an active recipe
 
@@ -89,7 +82,6 @@ public interface RecipeIngredientRepository
             @Param("businessId") Long businessId,
             @Param("ingredientId") Long ingredientId
     );
-
 
     // Check whether a package is used in an active recipe
 

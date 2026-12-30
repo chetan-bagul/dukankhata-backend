@@ -1,0 +1,4 @@
+**
+!target/
+target/**
+!target/demo-0.0.1-RC6.jar

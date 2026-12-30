@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.enums;
 
 public enum StockMovementType {
@@ -23,21 +22,17 @@ public enum StockMovementType {
 
     RETURN_OUT(false);
 
-
     private final boolean stockIn;
-
 
     StockMovementType(boolean stockIn) {
 
         this.stockIn = stockIn;
     }
 
-
     public boolean isStockIn() {
 
         return stockIn;
     }
-
 
     public boolean isStockOut() {
 

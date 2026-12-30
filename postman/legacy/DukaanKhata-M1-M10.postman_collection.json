@@ -1,0 +1,791 @@
+{
+  "info": {
+    "name": "Dukaan Khata M1–M10 | Development QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use disposable development business. Set IDs and local date. Use cookie jar. Rerun identical request UUID to test idempotency; generate a new UUID for independent transactions. Do not use real credentials in shared exports. Use unified day entry for new production/sales; standalone production requests are retained for compatibility only. Avoid recording the same production twice."
+  },
+  "item": [
+    {
+      "name": "01 Authentication and health",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CSRF (run after login and before writes)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/csrf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "pm.environment.set(\"csrfToken\", pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Businesses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Expenses",
+      "item": [
+        {
+          "name": "Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/categories"
+          }
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Custom rent\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "pm.environment.set(\"categoryId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rename category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Custom rent updated\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create manual expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{expenseRequestId}}\",\n  \"categoryId\": {{categoryId}},\n  \"name\": \"Rent\",\n  \"expenseDate\": \"{{date}}\",\n  \"amountPaise\": 10000,\n  \"initialPayment\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "pm.environment.set(\"expenseId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses?page=0&size=20"
+          }
+        },
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/summary"
+          }
+        },
+        {
+          "name": "Cashflow",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/cashflow"
+          }
+        },
+        {
+          "name": "Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/{{expenseId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.environment.set(\"expenseVersion\", pm.response.json().data.version);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit manual expense",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/{{expenseId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedVersion\": {{expenseVersion}},\n  \"requestId\": \"{{expenseRequestId}}\",\n  \"categoryId\": {{categoryId}},\n  \"name\": \"Rent\",\n  \"expenseDate\": \"{{date}}\",\n  \"amountPaise\": 10000,\n  \"initialPayment\": null\n}"
+            },
+            "description": "Run Detail for this expense when opening the edit form. Review conflicts before retrying."
+          }
+        },
+        {
+          "name": "Record partial payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/{{expenseId}}/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{paymentRequestId}}\",\n  \"amountPaise\": 5000,\n  \"paymentMethod\": \"CASH\",\n  \"paymentDate\": \"{{date}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "pm.environment.set(\"paymentId\", pm.response.json().data.payments[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Void mistaken payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/{{expenseId}}/payments/{{paymentId}}/void",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Entered by mistake\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel unpaid manual expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/{{expenseId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Mistaken entry\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Archive custom category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses/categories/{{categoryId}}/archive",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Purchases and inventory",
+      "item": [
+        {
+          "name": "Catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/purchases/catalog"
+          }
+        },
+        {
+          "name": "Purchase 20 bottles ₹125",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/purchases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{purchaseRequestId}}\",\n  \"purchaseDate\": \"{{date}}\",\n  \"supplierName\": \"Water supplier\",\n  \"items\": [\n    {\n      \"itemType\": \"PRODUCT\",\n      \"itemId\": {{quantityProductId}},\n      \"quantity\": 20,\n      \"unit\": \"PIECE\",\n      \"lineTotalPaise\": 12500\n    }\n  ],\n  \"initialPayment\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "pm.environment.set(\"purchaseId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List purchases",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/purchases?page=0&size=20"
+          }
+        },
+        {
+          "name": "Purchase detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/purchases/{{purchaseId}}"
+          }
+        },
+        {
+          "name": "Inventory summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/summary"
+          }
+        },
+        {
+          "name": "Stock movements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/inventory/movements"
+          }
+        },
+        {
+          "name": "Cancel latest unpaid purchase",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/purchases/{{purchaseId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Mistaken entry\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Production",
+      "item": [
+        {
+          "name": "Preview production",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/production/preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{productionRequestId}}\",\n  \"productId\": {{batchProductId}},\n  \"productionDate\": \"{{date}}\",\n  \"batchCount\": 1,\n  \"expectedRecipeVersion\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "pm.environment.set(\"recipeVersion\", pm.response.json().data.recipeVersion);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm production",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/production",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{productionRequestId}}\",\n  \"productId\": {{batchProductId}},\n  \"productionDate\": \"{{date}}\",\n  \"batchCount\": 1,\n  \"expectedRecipeVersion\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "pm.environment.set(\"batchId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Production history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/production?page=0&size=20"
+          }
+        },
+        {
+          "name": "Batch detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/production/{{batchId}}"
+          }
+        },
+        {
+          "name": "Reverse mistaken batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/production/{{batchId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Mistaken entry\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Unified day entry (M1–M10)",
+      "item": [
+        {
+          "name": "Catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries/catalog"
+          }
+        },
+        {
+          "name": "Read daily revision",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries/day?date={{date}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.environment.set(\"dailyRevision\", pm.response.json().data.revision);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preview entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries/preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{dayRequestId}}\",\n  \"businessDate\": \"{{date}}\",\n  \"expectedDailyRevision\": {{dailyRevision}},\n  \"production\": [],\n  \"sales\": [{\"productId\": {{quantityProductId}}, \"quantity\": 2}],\n  \"cashPaise\": 2000,\n  \"upiPaise\": 0,\n  \"creditGivenPaise\": 0,\n  \"creditReceivedPaise\": 0,\n  \"notes\": \"Disposable QA fixture\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Confirm entry – retry identical body only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{dayRequestId}}\",\n  \"businessDate\": \"{{date}}\",\n  \"expectedDailyRevision\": {{dailyRevision}},\n  \"production\": [],\n  \"sales\": [{\"productId\": {{quantityProductId}}, \"quantity\": 2}],\n  \"cashPaise\": 2000,\n  \"upiPaise\": 0,\n  \"creditGivenPaise\": 0,\n  \"creditReceivedPaise\": 0,\n  \"notes\": \"Disposable QA fixture\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Success\", () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.environment.set(\"dayEntryId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Page history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries?page=0&size=20"
+          }
+        },
+        {
+          "name": "Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries/{{dayEntryId}}"
+          }
+        },
+        {
+          "name": "Date summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries/summary?from={{date}}&to={{date}}"
+          }
+        },
+        {
+          "name": "Cancel mistaken entry only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/day-entries/{{dayEntryId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Disposable QA correction\"}"
+            }
+          }
+        },
+        {
+          "name": "Outstanding expenses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/businesses/{{businessId}}/expenses?paymentStatus=OUTSTANDING"
+          }
+        }
+      ]
+    }
+  ]
+}

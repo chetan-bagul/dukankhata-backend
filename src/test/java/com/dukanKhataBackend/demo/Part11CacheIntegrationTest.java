@@ -56,6 +56,7 @@ import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named = "RUN_PART11_INTEGRATION", matches = "true")
+@org.springframework.test.context.TestPropertySource(locations="classpath:isolated.properties")
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:postgresql://127.0.0.1:15432/postgres",
         "spring.datasource.username=postgres",

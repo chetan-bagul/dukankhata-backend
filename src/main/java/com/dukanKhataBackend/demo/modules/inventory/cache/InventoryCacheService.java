@@ -5,31 +5,37 @@ import com.dukanKhataBackend.demo.modules.inventory.dto.response.InventoryItemRe
 import com.dukanKhataBackend.demo.modules.inventory.dto.response.InventoryPageResponse;
 import com.dukanKhataBackend.demo.modules.inventory.dto.response.InventorySummaryResponse;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.cache.Cache;
 import org.springframework.cache.transaction.TransactionAwareCacheDecorator;
-import org.springframework.data.redis.cache.RedisCache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.function.Supplier;
 
-
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class InventoryCacheService {
 
     private final CacheManager cacheManager;
+    private final InventoryGeneration generation;
 
+    @Autowired
+    public InventoryCacheService(CacheManager cacheManager, InventoryGeneration generation) {
+        this.cacheManager = cacheManager;
+        this.generation = generation;
+    }
 
-    // ==================================================
-    // 1. GET INVENTORY ITEM
-    // ==================================================
+    private String scoped(Long businessId, String key) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()
+                && !TransactionSynchronizationManager.isCurrentTransactionReadOnly()) return key;
+        return key + ":g:" + generation.current(businessId);
+    }
+
+    // Get inventory item
 
     public InventoryItemResponse getInventoryItem(
             Long businessId,
@@ -44,16 +50,13 @@ public class InventoryCacheService {
 
         return getOrLoad(
                 InventoryCacheNames.INVENTORY_ITEM,
-                key,
+                scoped(businessId, key),
                 InventoryItemResponse.class,
                 loader
         );
     }
 
-
-    // ==================================================
-    // 2. GET INVENTORY SUMMARY
-    // ==================================================
+    // Get inventory summary
 
     public InventorySummaryResponse getInventorySummary(
             Long businessId,
@@ -65,16 +68,13 @@ public class InventoryCacheService {
 
         return getOrLoad(
                 InventoryCacheNames.INVENTORY_SUMMARY,
-                key,
+                scoped(businessId, key),
                 InventorySummaryResponse.class,
                 loader
         );
     }
 
-
-    // ==================================================
-    // 3. GET PAGINATED INVENTORY
-    // ==================================================
+    // Get paginated inventory
 
     public InventoryPageResponse<InventoryItemResponse>
     getInventoryList(
@@ -96,15 +96,12 @@ public class InventoryCacheService {
 
         return getPage(
                 InventoryCacheNames.INVENTORY_LIST,
-                key,
+                scoped(businessId, key),
                 loader
         );
     }
 
-
-    // ==================================================
-    // 4. GET LOW-STOCK INVENTORY
-    // ==================================================
+    // Get low-stock inventory
 
     public InventoryPageResponse<InventoryItemResponse>
     getLowStockItems(
@@ -126,15 +123,12 @@ public class InventoryCacheService {
 
         return getPage(
                 InventoryCacheNames.INVENTORY_LOW_STOCK,
-                key,
+                scoped(businessId, key),
                 loader
         );
     }
 
-
-    // ==================================================
-    // 5. GENERIC CACHE-ASIDE OPERATION
-    // ==================================================
+    // Generic cache-aside operation
 
     private <T> T getOrLoad(
 
@@ -177,25 +171,22 @@ public class InventoryCacheService {
             }
 
         } catch (RuntimeException exception) {
-
+            cache = null;
             log.warn(
                     "Inventory cache read failed: {}",
                     cacheName
             );
         }
 
-
         log.debug(
                 "Inventory cache MISS: {}",
                 cacheName
         );
 
-
         // Load the actual database response.
         // Database exceptions must not be swallowed.
 
         T response = loader.get();
-
 
         // Store only non-null responses.
 
@@ -218,9 +209,7 @@ public class InventoryCacheService {
         return response;
     }
 
-// ==================================================
-// 6. HANDLE PAGINATED RESPONSE TYPE
-// ==================================================
+// Handle paginated response type
 
     @SuppressWarnings("unchecked")
     private InventoryPageResponse<InventoryItemResponse> getPage(
@@ -248,7 +237,7 @@ public class InventoryCacheService {
         );
     }
 
-    /** Invalidate only after the enclosing database transaction commits. */
+    /** The new version becomes visible only when the enclosing transaction commits. */
     public void evictInventoryCaches(Long businessId) {
         java.util.Objects.requireNonNull(businessId, "Business ID is required");
         if (!TransactionSynchronizationManager.isActualTransactionActive()
@@ -256,13 +245,8 @@ public class InventoryCacheService {
             throw new IllegalStateException("Inventory invalidation requires an active synchronized transaction");
         }
 
-        TransactionSynchronizationManager.registerSynchronization(
-                new TransactionSynchronization() {
-                    @Override
-                    public void afterCommit() {
-                        invalidateInventoryCaches(businessId);
-                    }
-                });
+        // Old versions expire by TTL. A late fill only populates the old generation.
+        generation.advance(businessId);
     }
 
     private Cache immediate(Cache cache) {
@@ -272,34 +256,4 @@ public class InventoryCacheService {
         return cache;
     }
 
-    private void invalidateInventoryCaches(Long businessId) {
-        // A delimiter after the business ID prevents business 1 matching business 10.
-        // No authentication/session, ingredient or recipe cache is cleared here.
-        for (String name : java.util.List.of(
-                InventoryCacheNames.INVENTORY_ITEM,
-                InventoryCacheNames.INVENTORY_SUMMARY,
-                InventoryCacheNames.INVENTORY_LIST,
-                InventoryCacheNames.INVENTORY_LOW_STOCK)) {
-            try {
-                Cache cache = cacheManager.getCache(name);
-                if (cache != null) {
-                    Cache target = immediate(cache);
-                    if (target instanceof RedisCache redis) {
-                        String scope = InventoryCacheKey.business(businessId);
-                        if (InventoryCacheNames.INVENTORY_SUMMARY.equals(name)) {
-                            redis.evict(scope);
-                        } else {
-                            redis.clear(scope + ":*");
-                        }
-                    } else {
-                        // Fallback for cache providers without pattern support.
-                        target.invalidate();
-                    }
-                }
-            } catch (RuntimeException exception) {
-                log.warn("Inventory cache invalidation failed: cache={}, business={}",
-                        name, businessId, exception);
-            }
-        }
-    }
 }

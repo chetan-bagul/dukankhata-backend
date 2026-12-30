@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.auth.controller;
 
 import com.dukanKhataBackend.demo.common.response.ApiResponse;
@@ -22,79 +21,50 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/** Handles registration, login, and CSRF token retrieval for browser clients. */
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
+    private final com.dukanKhataBackend.demo.security.AuthRateLimiter limits;
 
     private final SessionAuthService sessionAuthService;
 
-
-    // Register new user
-
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<UserResponse>> register(
-            @Valid @RequestBody RegisterRequest registerRequest
-    ) {
+            @Valid @RequestBody RegisterRequest registerRequest, HttpServletRequest request) {
+        limits.check("register", registerRequest.getEmail(), request.getRemoteAddr());
 
         UserResponse user = authService.register(registerRequest);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(
-                        ApiResponse.success(
-                                "User registered successfully",
-                                user
-                        )
-                );
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("User registered successfully", user));
     }
-
-
-    // Login using Redis session
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login(
             @Valid @RequestBody LoginRequest loginRequest,
             HttpServletRequest request,
-            HttpServletResponse response
-    ) {
+            HttpServletResponse response) {
 
-        LoginResponse result = sessionAuthService.login(
-                loginRequest,
-                request,
-                response
-        );
+        limits.check("login", loginRequest.getEmail(), request.getRemoteAddr());
+        LoginResponse result = sessionAuthService.login(loginRequest, request, response);
 
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        "Login successful",
-                        result
-                )
-        );
+        return ResponseEntity.ok(ApiResponse.success("Login successful", result));
     }
 
-
-    // Generate CSRF token
-
     @GetMapping("/csrf")
-    public ResponseEntity<ApiResponse<Map<String, String>>> csrf(
-            CsrfToken csrfToken
-    ) {
+    public ResponseEntity<ApiResponse<Map<String, String>>> csrf(CsrfToken csrfToken) {
 
-        Map<String, String> data = Map.of(
-                "token", csrfToken.getToken(),
-                "headerName", csrfToken.getHeaderName()
-        );
+        Map<String, String> data =
+                Map.of(
+                        "token", csrfToken.getToken(),
+                        "headerName", csrfToken.getHeaderName());
 
         return ResponseEntity.ok()
                 .header("Cache-Control", "no-store")
-                .body(
-                        ApiResponse.success(
-                                "CSRF token generated",
-                                data
-                        )
-                );
+                .body(ApiResponse.success("CSRF token generated", data));
     }
 }

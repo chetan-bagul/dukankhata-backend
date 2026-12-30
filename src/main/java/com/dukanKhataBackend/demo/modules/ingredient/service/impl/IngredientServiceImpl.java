@@ -24,7 +24,6 @@ import com.dukanKhataBackend.demo.modules.recipe.repository.RecipeIngredientRepo
 import com.dukanKhataBackend.demo.modules.recipe.security.RecipeBusinessAccess;
 import com.dukanKhataBackend.demo.modules.inventory.cache.InventoryCacheService;
 
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -53,10 +52,7 @@ public class IngredientServiceImpl implements IngredientService {
 
     private final InventoryCacheService inventoryCacheService;
 
-
-    // =====================================================
-    // 1. CREATE INGREDIENT
-    // =====================================================
+    // Create ingredient
 
     @Override
     @Transactional
@@ -68,7 +64,6 @@ public class IngredientServiceImpl implements IngredientService {
         // Validate ownership and lock the business.
 
         businessAccess.lockActiveBusiness(businessId);
-
 
         // Validate incoming request.
 
@@ -86,7 +81,6 @@ public class IngredientServiceImpl implements IngredientService {
             );
         }
 
-
         // Prevent duplicate ingredient names.
 
         boolean duplicate =
@@ -102,7 +96,6 @@ public class IngredientServiceImpl implements IngredientService {
             );
         }
 
-
         // Convert request into entity.
 
         Ingredient ingredient =
@@ -113,14 +106,12 @@ public class IngredientServiceImpl implements IngredientService {
 
         ingredient.setName(name);
 
-
         // Save ingredient in PostgreSQL.
 
         Ingredient savedIngredient =
                 ingredientRepository.saveAndFlush(
                         ingredient
                 );
-
 
         // Invalidate ingredient list after successful commit.
 
@@ -137,10 +128,7 @@ public class IngredientServiceImpl implements IngredientService {
         return ingredientMapper.toResponse(savedIngredient);
     }
 
-
-    // =====================================================
-    // 2. GET ALL INGREDIENTS
-    // =====================================================
+    // Get all ingredients
 
     @Override
     public List<IngredientResponse> getAllIngredients(
@@ -152,7 +140,6 @@ public class IngredientServiceImpl implements IngredientService {
 
         businessAccess.requireOwnedBusiness(businessId);
 
-
         // Load complete list from Redis or PostgreSQL.
 
         List<IngredientResponse> ingredients =
@@ -160,13 +147,11 @@ public class IngredientServiceImpl implements IngredientService {
                         businessId
                 );
 
-
         // Return all ingredients when no filter is supplied.
 
         if (active == null) {
             return ingredients;
         }
-
 
         // Apply active or archived filter.
 
@@ -178,10 +163,7 @@ public class IngredientServiceImpl implements IngredientService {
                 .toList();
     }
 
-
-    // =====================================================
-    // 3. GET INGREDIENT BY ID
-    // =====================================================
+    // Get ingredient by ID
 
     @Override
     public IngredientResponse getIngredientById(
@@ -193,7 +175,6 @@ public class IngredientServiceImpl implements IngredientService {
 
         validateIngredientId(ingredientId);
 
-
         // Read ingredient details from cache.
 
         return ingredientCacheService.getIngredientById(
@@ -202,10 +183,7 @@ public class IngredientServiceImpl implements IngredientService {
         );
     }
 
-
-    // =====================================================
-    // 4. UPDATE INGREDIENT
-    // =====================================================
+    // Update ingredient
 
     @Override
     @Transactional
@@ -216,7 +194,6 @@ public class IngredientServiceImpl implements IngredientService {
     ) {
 
         businessAccess.lockActiveBusiness(businessId);
-
 
         // Always load the current entity from PostgreSQL.
         // Do not use cached DTOs for write operations.
@@ -241,7 +218,6 @@ public class IngredientServiceImpl implements IngredientService {
 
         String name = validateName(request.name());
 
-
         // Check duplicate name excluding current ingredient.
 
         boolean duplicate =
@@ -258,7 +234,6 @@ public class IngredientServiceImpl implements IngredientService {
             );
         }
 
-
         // Base unit remains unchanged.
 
         ingredient.setName(name);
@@ -267,7 +242,6 @@ public class IngredientServiceImpl implements IngredientService {
                 ingredientRepository.saveAndFlush(
                         ingredient
                 );
-
 
         // Remove outdated list and detail caches.
 
@@ -287,10 +261,7 @@ public class IngredientServiceImpl implements IngredientService {
         return ingredientMapper.toResponse(savedIngredient);
     }
 
-
-    // =====================================================
-    // 5. ARCHIVE INGREDIENT
-    // =====================================================
+    // Archive ingredient
 
     @Override
     @Transactional
@@ -307,13 +278,11 @@ public class IngredientServiceImpl implements IngredientService {
                         ingredientId
                 );
 
-
         // Already archived: return current state.
 
         if (!ingredient.isActive()) {
             return ingredientMapper.toResponse(ingredient);
         }
-
 
         // Protect ingredients used by active recipes.
 
@@ -330,7 +299,6 @@ public class IngredientServiceImpl implements IngredientService {
             );
         }
 
-
         // Find all active packages belonging to ingredient.
 
         List<IngredientPackage> activePackages =
@@ -340,7 +308,6 @@ public class IngredientServiceImpl implements IngredientService {
                                 ingredientId,
                                 true
                         );
-
 
         // Archive related packages.
 
@@ -355,7 +322,6 @@ public class IngredientServiceImpl implements IngredientService {
             packageRepository.saveAll(activePackages);
         }
 
-
         // Archive ingredient.
 
         ingredient.setActive(false);
@@ -365,7 +331,6 @@ public class IngredientServiceImpl implements IngredientService {
                         ingredient
                 );
 
-
         // Invalidate ingredient caches.
 
         // Inventory details and filtered pages depend on this name and active flag.
@@ -374,7 +339,6 @@ public class IngredientServiceImpl implements IngredientService {
                 businessId,
                 ingredientId
         );
-
 
         // Invalidate affected package caches.
 
@@ -397,10 +361,7 @@ public class IngredientServiceImpl implements IngredientService {
         return ingredientMapper.toResponse(savedIngredient);
     }
 
-
-    // =====================================================
-    // 6. RESTORE INGREDIENT
-    // =====================================================
+    // Restore ingredient
 
     @Override
     @Transactional
@@ -417,13 +378,11 @@ public class IngredientServiceImpl implements IngredientService {
                         ingredientId
                 );
 
-
         // Already active: return current state.
 
         if (ingredient.isActive()) {
             return ingredientMapper.toResponse(ingredient);
         }
-
 
         // Restore ingredient only.
 
@@ -433,7 +392,6 @@ public class IngredientServiceImpl implements IngredientService {
                 ingredientRepository.saveAndFlush(
                         ingredient
                 );
-
 
         // Remove outdated ingredient caches.
 
@@ -453,10 +411,7 @@ public class IngredientServiceImpl implements IngredientService {
         return ingredientMapper.toResponse(savedIngredient);
     }
 
-
-    // =====================================================
-    // 7. LOAD INGREDIENT FROM DATABASE
-    // =====================================================
+    // Load ingredient from database
 
     private Ingredient requireIngredient(
             Long businessId,
@@ -477,10 +432,7 @@ public class IngredientServiceImpl implements IngredientService {
                 );
     }
 
-
-    // =====================================================
-    // 8. VALIDATE INGREDIENT ID
-    // =====================================================
+    // Validate ingredient ID
 
     private void validateIngredientId(Long ingredientId) {
 
@@ -492,10 +444,7 @@ public class IngredientServiceImpl implements IngredientService {
         }
     }
 
-
-    // =====================================================
-    // 9. VALIDATE INGREDIENT NAME
-    // =====================================================
+    // Validate ingredient name
 
     private String validateName(String name) {
 

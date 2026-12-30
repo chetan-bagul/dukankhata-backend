@@ -81,7 +81,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Value("${app.inventory.cache.reads-enabled:false}")
     private boolean inventoryCacheReadsEnabled;
 
-    // 1. Initialize an ingredient or quantity-based product exactly once.
+    // Initialize an ingredient or quantity-based product exactly once.
     @Override
     @Transactional
     public InventoryItemResponse initializeInventory(
@@ -117,7 +117,7 @@ public class InventoryServiceImpl implements InventoryService {
         return invalidateAfterMutation(businessId, response(item, detailsResolver.fromProduct(product)));
     }
 
-    // 2. Enable, pause or resume ingredient tracking.
+    // Enable, pause or resume ingredient tracking.
     @Override
     @Transactional
     public Optional<InventoryItemResponse> updateIngredientTracking(
@@ -176,7 +176,7 @@ public class InventoryServiceImpl implements InventoryService {
         return invalidateAfterMutation(businessId, Optional.of(response(saved, detailsResolver.fromIngredient(ingredient))));
     }
 
-    // 3. Correct stock at the existing weighted-average cost.
+    // Correct stock at the existing weighted-average cost.
     @Override
     @Transactional
     public InventoryItemResponse adjustStock(
@@ -195,11 +195,12 @@ public class InventoryServiceImpl implements InventoryService {
                         : calculationEngine.calculateAdjustmentOut(
                                 item.getCurrentQuantity(), item.getAverageUnitCost(), quantity, item.getBaseUnit()));
 
-        return invalidateAfterMutation(businessId, response(applyMovement(item, calculation, request.movementType(),
-                request.reason().strip()), details));
+        InventoryItem updatedItem = applyMovement(
+                item, calculation, request.movementType(), request.reason().strip());
+        return invalidateAfterMutation(businessId, response(updatedItem, details));
     }
 
-    // 4. Wastage and damage always deduct stock.
+    // Wastage and damage always deduct stock.
     @Override
     @Transactional
     public InventoryItemResponse recordStockLoss(
@@ -214,11 +215,12 @@ public class InventoryServiceImpl implements InventoryService {
                 calculationEngine.calculateStockOut(
                         item.getCurrentQuantity(), item.getAverageUnitCost(), quantity, item.getBaseUnit()));
 
-        return invalidateAfterMutation(businessId, response(applyMovement(item, calculation, request.movementType(),
-                request.reason().strip()), details));
+        InventoryItem updatedItem = applyMovement(
+                item, calculation, request.movementType(), request.reason().strip());
+        return invalidateAfterMutation(businessId, response(updatedItem, details));
     }
 
-    // 5. Changing a threshold is not a stock movement.
+    // Changing a threshold is not a stock movement.
     @Override
     @Transactional
     public InventoryItemResponse updateMinimumStock(
@@ -237,7 +239,7 @@ public class InventoryServiceImpl implements InventoryService {
         return result;
     }
 
-    // 6. Read one item: paused and archived historical items remain visible.
+    // Read one item: paused and archived historical items remain visible.
     @Override
     public InventoryItemResponse getInventoryItem(Long businessId, Long inventoryItemId) {
         businessAccess.requireOwnedBusiness(businessId);
@@ -273,7 +275,7 @@ public class InventoryServiceImpl implements InventoryService {
                 .map(item -> response(item, detailsResolver.fromProduct(product)));
     }
 
-    // 7. List and filter stock in the database, then map the page.
+    // List and filter stock in the database, then map the page.
     @Override
     public InventoryPageResponse<InventoryItemResponse> getInventory(
             Long businessId, InventoryFilterRequest filter) {
@@ -326,7 +328,7 @@ public class InventoryServiceImpl implements InventoryService {
         return loadInventoryPage(businessId, selected);
     }
 
-    // 8. Operational summary excludes paused, archived and batch-based items.
+    // Operational summary excludes paused, archived and batch-based items.
     @Override
     public InventorySummaryResponse getInventorySummary(Long businessId) {
         businessAccess.requireOwnedBusiness(businessId);
@@ -362,7 +364,7 @@ public class InventoryServiceImpl implements InventoryService {
                 value.setScale(2, RoundingMode.HALF_UP));
     }
 
-    // 9. Paginated movement history with optional type, item and date filters.
+    // Paginated movement history with optional type, item and date filters.
     @Override
     public InventoryPageResponse<StockMovementResponse> getStockMovements(
             Long businessId, StockMovementFilterRequest filter) {
@@ -415,7 +417,7 @@ public class InventoryServiceImpl implements InventoryService {
         return movementMapper.toResponse(movement, details.name());
     }
 
-    // ------------ Internal write helpers ------------
+    // Internal write helpers
 
     private InventoryItem createInventory(
             Long businessId, InventoryItemType type, Long ingredientId, Long productId,
@@ -510,6 +512,7 @@ public class InventoryServiceImpl implements InventoryService {
                     .quantityBefore(calculation.quantityBefore())
                     .quantityAfter(calculation.quantityAfter())
                     .unitCost(calculation.movementUnitCost())
+                    .movementAmount(calculation.movementValue())
                     .reason(reason)
                     .build();
 
@@ -548,7 +551,7 @@ public class InventoryServiceImpl implements InventoryService {
                 ingredientPackage.getBaseUnit(), item.getBaseUnit()));
     }
 
-    // ------------ Authorization and validation helpers ------------
+    // Authorization and validation helpers
 
     private Ingredient requireIngredient(Long businessId, Long ingredientId) {
         return ingredientRepository.findByIdAndBusinessId(ingredientId, businessId)
@@ -572,7 +575,10 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     private void requireEligibleProduct(Product product) {
-        if (!product.isActive() || product.getTrackingType() != ProductTrackingType.QUANTITY_BASED) {
+        String inventoryPolicy = product.getInventoryPolicy();
+        boolean tracksFinishedStock = product.getTrackingType() == ProductTrackingType.QUANTITY_BASED
+                && (inventoryPolicy == null || "PRODUCT_STOCK".equals(inventoryPolicy));
+        if (!product.isActive() || !tracksFinishedStock) {
             throw new BusinessException("Only active quantity-based products can hold inventory");
         }
     }

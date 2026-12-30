@@ -46,11 +46,7 @@ public class RecipeController {
                 productRecipeService.update(businessId, productId, request)));
     }
 
-
-
-    // =====================================================
-    // 1. PREVIEW RECIPE CALCULATION
-    // =====================================================
+    // Preview recipe calculation
 
     @PostMapping("/preview")
     public ResponseEntity<ApiResponse<RecipePreviewResponse>>
@@ -75,10 +71,7 @@ public class RecipeController {
         );
     }
 
-
-    // =====================================================
-    // 2. CREATE RECIPE
-    // =====================================================
+    // Create recipe
 
     @PostMapping
     public ResponseEntity<ApiResponse<RecipeResponse>>
@@ -103,10 +96,7 @@ public class RecipeController {
                 ));
     }
 
-
-    // =====================================================
-    // 3. GET ACTIVE RECIPE
-    // =====================================================
+    // Get active recipe
 
     @GetMapping("/active")
     public ResponseEntity<ApiResponse<RecipeResponse>>
@@ -129,10 +119,7 @@ public class RecipeController {
         );
     }
 
-
-    // =====================================================
-    // 4. GET RECIPE HISTORY
-    // =====================================================
+    // Get recipe history
 
     @GetMapping("/history")
     public ResponseEntity<ApiResponse<List<RecipeResponse>>>
@@ -155,10 +142,7 @@ public class RecipeController {
         );
     }
 
-
-    // =====================================================
-    // 5. GET RECIPE BY ID
-    // =====================================================
+    // Get recipe by ID
 
     @GetMapping("/{recipeId}")
     public ResponseEntity<ApiResponse<RecipeResponse>>
@@ -183,10 +167,7 @@ public class RecipeController {
         );
     }
 
-
-    // =====================================================
-    // 6. UPDATE ACTIVE RECIPE
-    // =====================================================
+    // Update active recipe
 
     @PutMapping("/active")
     public ResponseEntity<ApiResponse<RecipeResponse>>
@@ -211,10 +192,7 @@ public class RecipeController {
         );
     }
 
-
-    // =====================================================
-    // 7. ARCHIVE ACTIVE RECIPE
-    // =====================================================
+    // Archive active recipe
 
     @PatchMapping("/active/archive")
     public ResponseEntity<ApiResponse<RecipeResponse>>

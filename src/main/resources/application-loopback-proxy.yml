@@ -1,0 +1,10 @@
+# Opt-in only: prod,loopback-proxy with one trusted proxy on this same host.
+# The proxy must overwrite incoming forwarded headers and connect via 127.0.0.1.
+server:
+  address: 127.0.0.1
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: '127\.0\.0\.1'
+      remote-ip-header: X-Forwarded-For
+      protocol-header: X-Forwarded-Proto

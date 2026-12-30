@@ -21,17 +21,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 @Repository
 @RequiredArgsConstructor
 public class StockMovementHistoryQuery {
 
     private final EntityManager entityManager;
 
-
-    // =====================================================
-    // 1. GET STOCK MOVEMENTS WITH DYNAMIC FILTERS
-    // =====================================================
+    // Get stock movements with dynamic filters
 
     public Page<StockMovement> findMovements(
 
@@ -49,9 +45,7 @@ public class StockMovementHistoryQuery {
 
     ) {
 
-        // =================================================
-        // 2. CREATE BASE QUERY
-        // =================================================
+        // Create base query
 
         StringBuilder where = new StringBuilder(
 
@@ -60,7 +54,6 @@ public class StockMovementHistoryQuery {
                         "WHERE m.businessId = :businessId"
 
         );
-
 
         // Store query parameters separately.
 
@@ -72,10 +65,7 @@ public class StockMovementHistoryQuery {
                 businessId
         );
 
-
-        // =================================================
-        // 3. FILTER BY INVENTORY ITEM ID
-        // =================================================
+        // Filter by inventory item ID
 
         if (inventoryItemId != null) {
 
@@ -91,10 +81,7 @@ public class StockMovementHistoryQuery {
             );
         }
 
-
-        // =================================================
-        // 4. FILTER BY STOCK MOVEMENT TYPE
-        // =================================================
+        // Filter by stock movement type
 
         if (movementType != null) {
 
@@ -110,10 +97,7 @@ public class StockMovementHistoryQuery {
             );
         }
 
-
-        // =================================================
-        // 5. FILTER BY START DATE
-        // =================================================
+        // Filter by start date
 
         if (startInclusive != null) {
 
@@ -129,10 +113,7 @@ public class StockMovementHistoryQuery {
             );
         }
 
-
-        // =================================================
-        // 6. FILTER BY END DATE
-        // =================================================
+        // Filter by end date
 
         if (endExclusive != null) {
 
@@ -148,10 +129,7 @@ public class StockMovementHistoryQuery {
             );
         }
 
-
-        // =================================================
-        // 7. CREATE DATA QUERY
-        // =================================================
+        // Create data query
 
         TypedQuery<StockMovement> dataQuery =
                 entityManager.createQuery(
@@ -165,10 +143,7 @@ public class StockMovementHistoryQuery {
                         StockMovement.class
                 );
 
-
-        // =================================================
-        // 8. CREATE COUNT QUERY
-        // =================================================
+        // Create count query
 
         TypedQuery<Long> countQuery =
                 entityManager.createQuery(
@@ -180,10 +155,7 @@ public class StockMovementHistoryQuery {
                         Long.class
                 );
 
-
-        // =================================================
-        // 9. BIND QUERY PARAMETERS
-        // =================================================
+        // Bind query parameters
 
         parameters.forEach((name, value) -> {
 
@@ -199,10 +171,7 @@ public class StockMovementHistoryQuery {
 
         });
 
-
-        // =================================================
-        // 10. APPLY PAGINATION
-        // =================================================
+        // Apply pagination
 
         List<StockMovement> movements =
                 dataQuery
@@ -221,18 +190,12 @@ public class StockMovementHistoryQuery {
 
                         .getResultList();
 
-
-        // =================================================
-        // 11. GET TOTAL NUMBER OF MATCHING RECORDS
-        // =================================================
+        // Get total number of matching records
 
         Long totalRecords =
                 countQuery.getSingleResult();
 
-
-        // =================================================
-        // 12. RETURN PAGINATED RESULT
-        // =================================================
+        // Return paginated result
 
         return new PageImpl<>(
 

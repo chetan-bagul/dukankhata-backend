@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.user.controller;
 
 import com.dukanKhataBackend.demo.common.response.ApiResponse;
@@ -25,34 +24,20 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponse>>
-    getCurrentUser() {
+    public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser() {
 
-        UserResponse response =
-                userService.getCurrentUser();
+        UserResponse response = userService.getCurrentUser();
 
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        "User retrieved successfully",
-                        response
-                )
-        );
+        return ResponseEntity.ok(ApiResponse.success("User retrieved successfully", response));
     }
 
     @PutMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponse>>
-    updateCurrentUser(
-            @Valid @RequestBody UpdateUserRequest request
-    ) {
+    public ResponseEntity<ApiResponse<UserResponse>> updateCurrentUser(
+            @Valid @RequestBody UpdateUserRequest request) {
 
-        UserResponse response =
-                userService.updateCurrentUser(request);
+        UserResponse response = userService.updateCurrentUser(request);
 
         return ResponseEntity.ok(
-                ApiResponse.success(
-                        "User profile updated successfully",
-                        response
-                )
-        );
+                ApiResponse.success("User profile updated successfully", response));
     }
 }

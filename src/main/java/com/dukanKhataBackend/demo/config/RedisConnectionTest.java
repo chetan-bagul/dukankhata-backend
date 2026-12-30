@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.config;
 
 import lombok.RequiredArgsConstructor;
@@ -12,6 +11,7 @@ import java.time.Duration;
 
 @Slf4j
 @Component
+@org.springframework.context.annotation.Profile("redis-test")
 @RequiredArgsConstructor
 public class RedisConnectionTest implements CommandLineRunner {
 
@@ -22,11 +22,7 @@ public class RedisConnectionTest implements CommandLineRunner {
 
         String key = "dukankhata:test:connection";
 
-        redisTemplate.opsForValue().set(
-                key,
-                "Redis connected successfully",
-                Duration.ofMinutes(1)
-        );
+        redisTemplate.opsForValue().set(key, "Redis connected successfully", Duration.ofMinutes(1));
 
         String value = redisTemplate.opsForValue().get(key);
 

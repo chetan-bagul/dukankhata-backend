@@ -7,8 +7,11 @@ import com.dukanKhataBackend.demo.modules.inventory.entity.InventoryItem;
 import com.dukanKhataBackend.demo.modules.inventory.enums.InventoryItemType;
 import com.dukanKhataBackend.demo.modules.product.entity.Product;
 import com.dukanKhataBackend.demo.modules.product.enums.ProductTrackingType;
+
 import jakarta.persistence.EntityManager;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -17,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/** Resolves the current catalog name and tracking status for inventory items. */
 @Component
 @RequiredArgsConstructor
 public class InventoryItemDetailsResolver {
@@ -33,25 +37,35 @@ public class InventoryItemDetailsResolver {
 
     // Resolve metadata for a whole page using at most two master-data queries.
     public Map<Long, Details> resolve(Long businessId, Collection<InventoryItem> items) {
-        List<Long> ingredientIds = items.stream()
-                .map(InventoryItem::getIngredientId)
-                .filter(Objects::nonNull).distinct().toList();
-        List<Long> productIds = items.stream()
-                .map(InventoryItem::getProductId)
-                .filter(Objects::nonNull).distinct().toList();
+        List<Long> ingredientIds =
+                items.stream()
+                        .map(InventoryItem::getIngredientId)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .toList();
+        List<Long> productIds =
+                items.stream()
+                        .map(InventoryItem::getProductId)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .toList();
 
         Map<Long, Ingredient> ingredients = new HashMap<>();
         if (!ingredientIds.isEmpty()) {
-            ingredientRepository.findAllByBusinessIdAndIdIn(businessId, ingredientIds)
+            ingredientRepository
+                    .findAllByBusinessIdAndIdIn(businessId, ingredientIds)
                     .forEach(ingredient -> ingredients.put(ingredient.getId(), ingredient));
         }
 
         Map<Long, Product> products = new HashMap<>();
         if (!productIds.isEmpty()) {
-            entityManager.createQuery("""
+            entityManager
+                    .createQuery(
+                            """
                     SELECT p FROM Product p
                     WHERE p.businessId = :businessId AND p.id IN :ids
-                    """, Product.class)
+                    """,
+                            Product.class)
                     .setParameter("businessId", businessId)
                     .setParameter("ids", productIds)
                     .getResultList()
@@ -81,13 +95,17 @@ public class InventoryItemDetailsResolver {
     }
 
     public Details fromIngredient(Ingredient ingredient) {
-        return new Details(ingredient.getName(),
-                ingredient.isInventoryTrackingEnabled(), ingredient.isActive());
+        return new Details(
+                ingredient.getName(),
+                ingredient.isInventoryTrackingEnabled(),
+                ingredient.isActive());
     }
 
     public Details fromProduct(Product product) {
-        return new Details(product.getName(),
-                product.getTrackingType() == ProductTrackingType.QUANTITY_BASED,
-                product.isActive());
+        String inventoryPolicy = product.getInventoryPolicy();
+        boolean tracksFinishedStock =
+                product.getTrackingType() == ProductTrackingType.QUANTITY_BASED
+                        && (inventoryPolicy == null || "PRODUCT_STOCK".equals(inventoryPolicy));
+        return new Details(product.getName(), tracksFinishedStock, product.isActive());
     }
 }

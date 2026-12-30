@@ -6,9 +6,7 @@ public final class CacheNames {
         // Prevent object creation.
     }
 
-    // =====================================================
-    // EXISTING CACHE NAMES
-    // =====================================================
+    // Existing cache names
 
     public static final String USER_PROFILE =
             "userProfile";
@@ -40,10 +38,7 @@ public final class CacheNames {
     public static final String TEST =
             "test";
 
-
-    // =====================================================
-    // INGREDIENT MANAGEMENT CACHE NAMES
-    // =====================================================
+    // Ingredient management cache names
 
     public static final String INGREDIENTS =
             "ingredients";
@@ -51,10 +46,7 @@ public final class CacheNames {
     public static final String INGREDIENT_DETAILS =
             "ingredientDetails";
 
-
-    // =====================================================
-    // INGREDIENT PACKAGE CACHE NAMES
-    // =====================================================
+    // Ingredient package cache names
 
     public static final String INGREDIENT_PACKAGES =
             "ingredientPackages";
@@ -62,10 +54,7 @@ public final class CacheNames {
     public static final String INGREDIENT_PACKAGE_DETAILS =
             "ingredientPackageDetails";
 
-
-    // =====================================================
-    // RECIPE MANAGEMENT CACHE NAMES
-    // =====================================================
+    // Recipe management cache names
 
     public static final String ACTIVE_RECIPES =
             "activeRecipes";

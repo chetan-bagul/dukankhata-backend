@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.entity;
 
 import com.dukanKhataBackend.demo.modules.ingredient.enums.BaseUnit;
@@ -23,19 +22,14 @@ import java.time.Instant;
 @AllArgsConstructor
 public class InventoryItem {
 
-    // ==========================================
     // Primary key
-    // ==========================================
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter(AccessLevel.NONE)
     private Long id;
 
-
-    // ==========================================
     // Business ownership
-    // ==========================================
 
     @Column(
             name = "business_id",
@@ -45,10 +39,7 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private Long businessId;
 
-
-    // ==========================================
     // Inventory item classification
-    // ==========================================
 
     @Enumerated(EnumType.STRING)
     @Column(
@@ -60,10 +51,7 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private InventoryItemType itemType;
 
-
-    // ==========================================
     // Ingredient reference
-    // ==========================================
 
     @Column(
             name = "ingredient_id",
@@ -72,10 +60,7 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private Long ingredientId;
 
-
-    // ==========================================
     // Product reference
-    // ==========================================
 
     @Column(
             name = "product_id",
@@ -84,10 +69,7 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private Long productId;
 
-
-    // ==========================================
     // Measurement unit
-    // ==========================================
 
     @Enumerated(EnumType.STRING)
     @Column(
@@ -99,10 +81,7 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private BaseUnit baseUnit;
 
-
-    // ==========================================
     // Available stock quantity
-    // ==========================================
 
     @Builder.Default
     @Column(
@@ -114,10 +93,7 @@ public class InventoryItem {
     private BigDecimal currentQuantity =
             BigDecimal.ZERO;
 
-
-    // ==========================================
     // Weighted-average cost per base unit
-    // ==========================================
 
     @Builder.Default
     @Column(
@@ -129,10 +105,7 @@ public class InventoryItem {
     private BigDecimal averageUnitCost =
             BigDecimal.ZERO;
 
-
-    // ==========================================
     // Low-stock threshold
-    // ==========================================
 
     @Builder.Default
     @Column(
@@ -144,10 +117,7 @@ public class InventoryItem {
     private BigDecimal minimumStockLevel =
             BigDecimal.ZERO;
 
-
-    // ==========================================
     // Optimistic locking
-    // ==========================================
 
     @Version
     @Column(
@@ -157,10 +127,7 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private Long version;
 
-
-    // ==========================================
     // Audit timestamps
-    // ==========================================
 
     @Column(
             name = "created_at",
@@ -170,7 +137,6 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private Instant createdAt;
 
-
     @Column(
             name = "updated_at",
             nullable = false
@@ -178,10 +144,7 @@ public class InventoryItem {
     @Setter(AccessLevel.NONE)
     private Instant updatedAt;
 
-
-    // ==========================================
     // Entity lifecycle callbacks
-    // ==========================================
 
     @PrePersist
     protected void onCreate() {
@@ -191,7 +154,6 @@ public class InventoryItem {
         this.createdAt = now;
         this.updatedAt = now;
     }
-
 
     @PreUpdate
     protected void onUpdate() {

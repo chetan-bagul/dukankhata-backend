@@ -46,7 +46,7 @@ public class InventoryController {
 
     private final InventoryService inventoryService;
 
-    // 1. Initialize opening stock for a tracked ingredient or quantity-based product.
+    // Initialize opening stock for a tracked ingredient or quantity-based product.
     @PostMapping("/items")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> initializeInventory(
             @PathVariable("businessId") @Positive Long businessId,
@@ -58,7 +58,7 @@ public class InventoryController {
                 .body(ApiResponse.success("Inventory initialized successfully", response));
     }
 
-    // 2. Enable, pause or resume ingredient inventory tracking.
+    // Enable, pause or resume ingredient inventory tracking.
     @PatchMapping("/ingredients/{ingredientId}/tracking")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> updateIngredientTracking(
             @PathVariable("businessId") @Positive Long businessId,
@@ -74,7 +74,7 @@ public class InventoryController {
                 "Ingredient inventory tracking updated successfully", response));
     }
 
-    // 3. Correct a physical stock count (not a purchase or sales transaction).
+    // Correct a physical stock count (not a purchase or sales transaction).
     @PostMapping("/items/{inventoryItemId}/adjustments")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> adjustStock(
             @PathVariable("businessId") @Positive Long businessId,
@@ -87,7 +87,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Stock adjusted successfully", response));
     }
 
-    // 4. Record wastage or damage with an audit reason.
+    // Record wastage or damage with an audit reason.
     @PostMapping("/items/{inventoryItemId}/losses")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> recordStockLoss(
             @PathVariable("businessId") @Positive Long businessId,
@@ -100,7 +100,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Stock loss recorded successfully", response));
     }
 
-    // 5. Update the low-stock threshold without creating a movement.
+    // Update the low-stock threshold without creating a movement.
     @PatchMapping("/items/{inventoryItemId}/minimum-stock")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> updateMinimumStock(
             @PathVariable("businessId") @Positive Long businessId,
@@ -113,7 +113,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Minimum stock updated successfully", response));
     }
 
-    // 6. Retrieve one stock record by its inventory ID.
+    // Retrieve one stock record by its inventory ID.
     @GetMapping("/items/{inventoryItemId}")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> getInventoryItem(
             @PathVariable("businessId") @Positive Long businessId,
@@ -125,7 +125,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Inventory item retrieved successfully", response));
     }
 
-    // 7. Retrieve the stock record from an ingredient ID in the existing recipe UI.
+    // Retrieve the stock record from an ingredient ID in the existing recipe UI.
     @GetMapping("/ingredients/{ingredientId}")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> getIngredientInventory(
             @PathVariable("businessId") @Positive Long businessId,
@@ -142,7 +142,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success(message, response));
     }
 
-    // 8. Retrieve the stock record from a product ID.
+    // Retrieve the stock record from a product ID.
     @GetMapping("/products/{productId}")
     public ResponseEntity<ApiResponse<InventoryItemResponse>> getProductInventory(
             @PathVariable("businessId") @Positive Long businessId,
@@ -159,7 +159,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success(message, response));
     }
 
-    // 9. Retrieve paginated inventory with optional filters and safe sorting.
+    // Retrieve paginated inventory with optional filters and safe sorting.
     @GetMapping("/items")
     public ResponseEntity<ApiResponse<InventoryPageResponse<InventoryItemResponse>>> getInventory(
             @PathVariable("businessId") @Positive Long businessId,
@@ -182,7 +182,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Inventory retrieved successfully", response));
     }
 
-    // 10. Retrieve only operational low-stock items (including zero stock).
+    // Retrieve only operational low-stock items (including zero stock).
     @GetMapping("/low-stock")
     public ResponseEntity<ApiResponse<InventoryPageResponse<InventoryItemResponse>>> getLowStockItems(
             @PathVariable("businessId") @Positive Long businessId,
@@ -204,7 +204,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Low-stock inventory retrieved successfully", response));
     }
 
-    // 11. Retrieve aggregate counts and valuation of operational stock.
+    // Retrieve aggregate counts and valuation of operational stock.
     @GetMapping("/summary")
     public ResponseEntity<ApiResponse<InventorySummaryResponse>> getInventorySummary(
             @PathVariable("businessId") @Positive Long businessId) {
@@ -214,7 +214,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Inventory summary retrieved successfully", response));
     }
 
-    // 12. Retrieve paginated movement history with optional date and item filters.
+    // Retrieve paginated movement history with optional date and item filters.
     @GetMapping("/movements")
     public ResponseEntity<ApiResponse<InventoryPageResponse<StockMovementResponse>>> getStockMovements(
             @PathVariable("businessId") @Positive Long businessId,
@@ -238,7 +238,7 @@ public class InventoryController {
         return ResponseEntity.ok(ApiResponse.success("Stock movements retrieved successfully", response));
     }
 
-    // 13. Retrieve one immutable movement by ID.
+    // Retrieve one immutable movement by ID.
     @GetMapping("/movements/{movementId}")
     public ResponseEntity<ApiResponse<StockMovementResponse>> getStockMovement(
             @PathVariable("businessId") @Positive Long businessId,

@@ -67,7 +67,6 @@ class IngredientServiceImplTest {
     @InjectMocks
     private IngredientServiceImpl ingredientService;
 
-
     private static final Long BUSINESS_ID = 1L;
 
     private static final Long INGREDIENT_ID = 10L;
@@ -75,7 +74,6 @@ class IngredientServiceImplTest {
     private Ingredient ingredient;
 
     private IngredientResponse ingredientResponse;
-
 
     @BeforeEach
     void setUp() {
@@ -97,10 +95,7 @@ class IngredientServiceImplTest {
                 .build();
     }
 
-
-    // =====================================================
-    // TEST 1: CREATE INGREDIENT AND EVICT LIST
-    // =====================================================
+    // Test 1: create ingredient and evict list
 
     @Test
     void createIngredientSuccessfully() {
@@ -134,7 +129,6 @@ class IngredientServiceImplTest {
                 ingredientMapper.toResponse(ingredient)
         ).thenReturn(ingredientResponse);
 
-
         IngredientResponse result =
                 ingredientService.createIngredient(
                         BUSINESS_ID,
@@ -160,10 +154,7 @@ class IngredientServiceImplTest {
                 .evictIngredientList(BUSINESS_ID);
     }
 
-
-    // =====================================================
-    // TEST 2: REJECT DUPLICATE INGREDIENT
-    // =====================================================
+    // Test 2: reject duplicate ingredient
 
     @Test
     void rejectDuplicateIngredient() {
@@ -196,10 +187,7 @@ class IngredientServiceImplTest {
         verifyNoInteractions(ingredientCacheService);
     }
 
-
-    // =====================================================
-    // TEST 3: REJECT BLANK INGREDIENT NAME
-    // =====================================================
+    // Test 3: reject blank ingredient name
 
     @Test
     void rejectBlankIngredientName() {
@@ -222,10 +210,7 @@ class IngredientServiceImplTest {
         verifyNoInteractions(ingredientCacheService);
     }
 
-
-    // =====================================================
-    // TEST 4: REJECT UNAUTHORIZED BUSINESS
-    // =====================================================
+    // Test 4: reject unauthorized business
 
     @Test
     void rejectUnauthorizedBusinessBeforeCacheAccess() {
@@ -249,10 +234,7 @@ class IngredientServiceImplTest {
         verifyNoInteractions(ingredientRepository);
     }
 
-
-    // =====================================================
-    // TEST 5: PROTECT ACTIVE RECIPE INGREDIENT
-    // =====================================================
+    // Test 5: protect active recipe ingredient
 
     @Test
     void rejectArchiveWhenUsedInActiveRecipe() {
@@ -289,10 +271,7 @@ class IngredientServiceImplTest {
         verifyNoInteractions(ingredientCacheService);
     }
 
-
-    // =====================================================
-    // TEST 6: MISSING INGREDIENT
-    // =====================================================
+    // Test 6: missing ingredient
 
     @Test
     void rejectMissingIngredient() {
@@ -320,10 +299,7 @@ class IngredientServiceImplTest {
                 .requireOwnedBusiness(BUSINESS_ID);
     }
 
-
-    // =====================================================
-    // TEST 7: READ INGREDIENT LIST THROUGH CACHE
-    // =====================================================
+    // Test 7: read ingredient list through cache
 
     @Test
     void getAllIngredientsThroughCache() {
@@ -357,10 +333,7 @@ class IngredientServiceImplTest {
         verifyNoInteractions(ingredientRepository);
     }
 
-
-    // =====================================================
-    // TEST 8: FILTER ACTIVE AND ARCHIVED INGREDIENTS
-    // =====================================================
+    // Test 8: filter active and archived ingredients
 
     @Test
     void filterCachedIngredientsByActiveStatus() {
@@ -406,10 +379,7 @@ class IngredientServiceImplTest {
         verifyNoInteractions(ingredientRepository);
     }
 
-
-    // =====================================================
-    // TEST 9: READ INGREDIENT DETAILS THROUGH CACHE
-    // =====================================================
+    // Test 9: read ingredient details through cache
 
     @Test
     void getIngredientDetailsThroughCache() {
@@ -446,10 +416,7 @@ class IngredientServiceImplTest {
         verifyNoInteractions(ingredientRepository);
     }
 
-
-    // =====================================================
-    // TEST 10: UPDATE AND EVICT INGREDIENT CACHES
-    // =====================================================
+    // Test 10: update and evict ingredient caches
 
     @Test
     void updateIngredientAndEvictCaches() {
@@ -524,10 +491,7 @@ class IngredientServiceImplTest {
         verify(inventoryCacheService).evictInventoryCaches(BUSINESS_ID);
     }
 
-
-    // =====================================================
-    // TEST 11: ARCHIVE INGREDIENT AND RELATED PACKAGES
-    // =====================================================
+    // Test 11: archive ingredient and related packages
 
     @Test
     void archiveIngredientAndEvictRelatedCaches() {
@@ -612,10 +576,7 @@ class IngredientServiceImplTest {
                 );
     }
 
-
-    // =====================================================
-    // TEST 12: RESTORE INGREDIENT AND EVICT CACHES
-    // =====================================================
+    // Test 12: restore ingredient and evict caches
 
     @Test
     void restoreIngredientAndEvictCaches() {

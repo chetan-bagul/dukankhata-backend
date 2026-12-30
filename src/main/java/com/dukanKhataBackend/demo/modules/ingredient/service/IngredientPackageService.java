@@ -8,7 +8,6 @@ import java.util.List;
 
 public interface IngredientPackageService {
 
-
     // Create a package for an ingredient
 
     IngredientPackageResponse createPackage(
@@ -16,7 +15,6 @@ public interface IngredientPackageService {
             Long ingredientId,
             CreateIngredientPackageRequest request
     );
-
 
     // Get all packages of an ingredient
     // Active status filter is optional
@@ -27,7 +25,6 @@ public interface IngredientPackageService {
             Boolean active
     );
 
-
     // Get a specific ingredient package
 
     IngredientPackageResponse getPackageById(
@@ -35,7 +32,6 @@ public interface IngredientPackageService {
             Long ingredientId,
             Long packageId
     );
-
 
     // Update package name and measurement
 
@@ -46,7 +42,6 @@ public interface IngredientPackageService {
             UpdateIngredientPackageRequest request
     );
 
-
     // Archive an ingredient package
 
     IngredientPackageResponse archivePackage(
@@ -54,7 +49,6 @@ public interface IngredientPackageService {
             Long ingredientId,
             Long packageId
     );
-
 
     // Restore an archived ingredient package
 

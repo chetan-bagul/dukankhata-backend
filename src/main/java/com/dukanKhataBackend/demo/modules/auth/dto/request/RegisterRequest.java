@@ -1,6 +1,7 @@
 
 package com.dukanKhataBackend.demo.modules.auth.dto.request;
 
+import com.dukanKhataBackend.demo.security.NewPassword;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -20,7 +21,6 @@ public class RegisterRequest {
     @Size(max = 254)
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Size(min = 8, max = 72)
+    @NewPassword
     private String password;
 }

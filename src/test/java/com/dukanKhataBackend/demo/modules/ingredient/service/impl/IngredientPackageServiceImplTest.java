@@ -39,13 +39,10 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-
 @ExtendWith(MockitoExtension.class)
 class IngredientPackageServiceImplTest {
 
-    // =====================================================
-    // 1. MOCK DEPENDENCIES
-    // =====================================================
+    // Mock dependencies
 
     @Mock
     private IngredientRepository ingredientRepository;
@@ -65,10 +62,7 @@ class IngredientPackageServiceImplTest {
     @InjectMocks
     private IngredientPackageServiceImpl packageService;
 
-
-    // =====================================================
-    // 2. TEST DATA
-    // =====================================================
+    // Test data
 
     private static final Long BUSINESS_ID = 1L;
     private static final Long INGREDIENT_ID = 5L;
@@ -80,10 +74,7 @@ class IngredientPackageServiceImplTest {
 
     private IngredientPackageResponse packageResponse;
 
-
-    // =====================================================
-    // 3. PREPARE TEST DATA
-    // =====================================================
+    // Prepare test data
 
     @BeforeEach
     void setUp() {
@@ -111,10 +102,7 @@ class IngredientPackageServiceImplTest {
         );
     }
 
-
-    // =====================================================
-    // TEST 1: CREATE PACKAGE AND INVALIDATE LIST CACHE
-    // =====================================================
+    // Test 1: create package and invalidate list cache
 
     @Test
     @DisplayName("Should create package and invalidate list cache")
@@ -197,10 +185,7 @@ class IngredientPackageServiceImplTest {
         verifyNoMoreInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 2: DUPLICATE PACKAGE CREATION
-    // =====================================================
+    // Test 2: duplicate package creation
 
     @Test
     @DisplayName("Should reject duplicate package creation")
@@ -237,10 +222,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 3: INVALID PACKAGE QUANTITY
-    // =====================================================
+    // Test 3: invalid package quantity
 
     @Test
     @DisplayName("Should reject zero package quantity")
@@ -267,10 +249,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 4: CREATE UNDER ARCHIVED INGREDIENT
-    // =====================================================
+    // Test 4: create under archived ingredient
 
     @Test
     @DisplayName("Should reject creation under archived ingredient")
@@ -296,10 +275,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 5: GET ALL PACKAGES THROUGH CACHE
-    // =====================================================
+    // Test 5: get all packages through cache
 
     @Test
     @DisplayName("Should retrieve all packages through cache service")
@@ -347,10 +323,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageMapper);
     }
 
-
-    // =====================================================
-    // TEST 6: GET ACTIVE PACKAGES
-    // =====================================================
+    // Test 6: get active packages
 
     @Test
     @DisplayName("Should return only active packages")
@@ -391,10 +364,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageRepository);
     }
 
-
-    // =====================================================
-    // TEST 7: GET ARCHIVED PACKAGES
-    // =====================================================
+    // Test 7: get archived packages
 
     @Test
     @DisplayName("Should return only archived packages")
@@ -435,10 +405,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageRepository);
     }
 
-
-    // =====================================================
-    // TEST 8: GET PACKAGE DETAILS THROUGH CACHE
-    // =====================================================
+    // Test 8: get package details through cache
 
     @Test
     @DisplayName("Should retrieve package details through cache")
@@ -486,10 +453,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageRepository);
     }
 
-
-    // =====================================================
-    // TEST 9: UNAUTHORIZED BUSINESS ACCESS
-    // =====================================================
+    // Test 9: unauthorized business access
 
     @Test
     @DisplayName("Should reject unauthorized business before cache access")
@@ -521,10 +485,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageMapper);
     }
 
-
-    // =====================================================
-    // TEST 10: PARENT INGREDIENT NOT FOUND
-    // =====================================================
+    // Test 10: parent ingredient not found
 
     @Test
     @DisplayName("Should reject request when parent ingredient is missing")
@@ -548,10 +509,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 11: UPDATE PACKAGE AND INVALIDATE CACHES
-    // =====================================================
+    // Test 11: update package and invalidate caches
 
     @Test
     @DisplayName("Should update package and invalidate related caches")
@@ -617,10 +575,7 @@ class IngredientPackageServiceImplTest {
         verifyNoMoreInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 12: DUPLICATE PACKAGE UPDATE
-    // =====================================================
+    // Test 12: duplicate package update
 
     @Test
     @DisplayName("Should reject duplicate package name during update")
@@ -672,10 +627,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 13: UPDATE ARCHIVED PACKAGE
-    // =====================================================
+    // Test 13: update archived package
 
     @Test
     @DisplayName("Should reject update of archived package")
@@ -705,10 +657,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 14: ARCHIVE PACKAGE AND INVALIDATE CACHES
-    // =====================================================
+    // Test 14: archive package and invalidate caches
 
     @Test
     @DisplayName("Should archive package and invalidate related caches")
@@ -750,10 +699,7 @@ class IngredientPackageServiceImplTest {
         verifyNoMoreInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 15: ALREADY ARCHIVED PACKAGE
-    // =====================================================
+    // Test 15: already archived package
 
     @Test
     @DisplayName("Should handle already archived package")
@@ -783,10 +729,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 16: RESTORE PACKAGE AND INVALIDATE CACHES
-    // =====================================================
+    // Test 16: restore package and invalidate caches
 
     @Test
     @DisplayName("Should restore package and invalidate related caches")
@@ -830,10 +773,7 @@ class IngredientPackageServiceImplTest {
         verifyNoMoreInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 17: RESTORE UNDER ARCHIVED INGREDIENT
-    // =====================================================
+    // Test 17: restore under archived ingredient
 
     @Test
     @DisplayName("Should reject restoration under archived ingredient")
@@ -859,10 +799,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // TEST 18: ALREADY ACTIVE PACKAGE
-    // =====================================================
+    // Test 18: already active package
 
     @Test
     @DisplayName("Should handle already active package")
@@ -890,10 +827,7 @@ class IngredientPackageServiceImplTest {
         verifyNoInteractions(packageCacheService);
     }
 
-
-    // =====================================================
-    // 4. REUSABLE TEST HELPER METHODS
-    // =====================================================
+    // Reusable test helper methods
 
     private void mockExistingIngredient() {
 
@@ -902,7 +836,6 @@ class IngredientPackageServiceImplTest {
                 BUSINESS_ID
         )).thenReturn(Optional.of(ingredient));
     }
-
 
     private void mockExistingPackage() {
 
@@ -915,7 +848,6 @@ class IngredientPackageServiceImplTest {
                 .thenReturn(Optional.of(ingredientPackage));
     }
 
-
     private void mockSuccessfulPackageSave() {
 
         when(packageRepository.saveAndFlush(
@@ -926,7 +858,6 @@ class IngredientPackageServiceImplTest {
                 ingredientPackage
         )).thenReturn(packageResponse);
     }
-
 
     private CreateIngredientPackageRequest createRequest(
             String packageName,
@@ -944,7 +875,6 @@ class IngredientPackageServiceImplTest {
 
         return request;
     }
-
 
     private UpdateIngredientPackageRequest updateRequest(
             String packageName,

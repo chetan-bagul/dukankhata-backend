@@ -27,10 +27,7 @@ public class IngredientCacheService {
     private final IngredientRepository ingredientRepository;
     private final IngredientMapper ingredientMapper;
 
-
-    // =====================================================
-    // 1. CACHE ALL INGREDIENTS FOR A BUSINESS
-    // =====================================================
+    // Cache all ingredients for a business
 
     @Cacheable(
             cacheNames = CacheNames.INGREDIENTS,
@@ -56,10 +53,7 @@ public class IngredientCacheService {
                 .toList();
     }
 
-
-    // =====================================================
-    // 2. CACHE INGREDIENT DETAILS
-    // =====================================================
+    // Cache ingredient details
 
     @Cacheable(
             cacheNames = CacheNames.INGREDIENT_DETAILS,
@@ -92,10 +86,7 @@ public class IngredientCacheService {
         return ingredientMapper.toResponse(ingredient);
     }
 
-
-    // =====================================================
-    // 3. EVICT INGREDIENT LIST CACHE
-    // =====================================================
+    // Evict ingredient list cache
 
     @CacheEvict(
             cacheNames = CacheNames.INGREDIENTS,
@@ -109,10 +100,7 @@ public class IngredientCacheService {
         );
     }
 
-
-    // =====================================================
-    // 4. EVICT INGREDIENT LIST AND DETAILS
-    // =====================================================
+    // Evict ingredient list and details
 
     @Caching(evict = {
 
@@ -140,10 +128,7 @@ public class IngredientCacheService {
         );
     }
 
-
-    // =====================================================
-    // 5. EVICT PACKAGE LIST AND PACKAGE DETAILS
-    // =====================================================
+    // Evict package list and package details
     @Caching(evict = {
 
             @CacheEvict(

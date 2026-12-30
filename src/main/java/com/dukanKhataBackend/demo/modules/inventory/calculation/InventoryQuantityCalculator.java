@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.calculation;
 
 import com.dukanKhataBackend.demo.modules.ingredient.enums.BaseUnit;
@@ -18,7 +17,6 @@ public class InventoryQuantityCalculator {
 
     private static final BigDecimal THOUSAND =
             new BigDecimal("1000");
-
 
     // Validate and normalize a quantity already in its base unit
 
@@ -49,7 +47,6 @@ public class InventoryQuantityCalculator {
         return normalizeQuantity(quantity);
     }
 
-
     // Convert litres into millilitres
 
     public BigDecimal litresToMillilitres(
@@ -67,7 +64,6 @@ public class InventoryQuantityCalculator {
         );
     }
 
-
     // Convert kilograms into grams
 
     public BigDecimal kilogramsToGrams(
@@ -84,7 +80,6 @@ public class InventoryQuantityCalculator {
                 BaseUnit.GRAM
         );
     }
-
 
     // Convert an ingredient package quantity into base units
 
@@ -143,7 +138,6 @@ public class InventoryQuantityCalculator {
         );
     }
 
-
     // Require a strictly positive base quantity
 
     public BigDecimal requirePositiveQuantity(
@@ -169,7 +163,6 @@ public class InventoryQuantityCalculator {
 
         return normalizedQuantity;
     }
-
 
     // Apply the inventory quantity precision
 
@@ -204,7 +197,6 @@ public class InventoryQuantityCalculator {
 
         return normalizedQuantity;
     }
-
 
     // Reject missing and negative quantities
 

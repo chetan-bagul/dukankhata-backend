@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.calculation;
 
 import java.math.BigDecimal;
@@ -30,14 +29,12 @@ public record StockCalculationResult(
         return movementQuantity.signum() > 0;
     }
 
-
     // Check whether the calculation represents stock OUT
 
     public boolean isStockOut() {
 
         return movementQuantity.signum() < 0;
     }
-
 
     // Check whether a stock movement is required
 

@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.ingredient.entity;
 
 import com.dukanKhataBackend.demo.modules.ingredient.enums.BaseUnit;
@@ -26,7 +25,6 @@ public class Ingredient {
     @Setter(AccessLevel.NONE)
     private Long id;
 
-
     @Column(
             name = "business_id",
             nullable = false,
@@ -34,13 +32,11 @@ public class Ingredient {
     )
     private Long businessId;
 
-
     @Column(
             nullable = false,
             length = 150
     )
     private String name;
-
 
     @Enumerated(EnumType.STRING)
     @Column(
@@ -51,17 +47,13 @@ public class Ingredient {
     )
     private BaseUnit baseUnit;
 
-
     @Builder.Default
     @Column(
             nullable = false
     )
     private boolean active = true;
 
-
-    // ==========================================
     // Part 12.3: Optional inventory tracking
-    // ==========================================
 
     @Builder.Default
     @Column(
@@ -70,7 +62,6 @@ public class Ingredient {
     )
     private boolean inventoryTrackingEnabled = false;
 
-
     @Column(
             name = "created_at",
             nullable = false,
@@ -78,13 +69,11 @@ public class Ingredient {
     )
     private Instant createdAt;
 
-
     @Column(
             name = "updated_at",
             nullable = false
     )
     private Instant updatedAt;
-
 
     @PrePersist
     protected void onCreate() {
@@ -94,7 +83,6 @@ public class Ingredient {
         this.createdAt = now;
         this.updatedAt = now;
     }
-
 
     @PreUpdate
     protected void onUpdate() {

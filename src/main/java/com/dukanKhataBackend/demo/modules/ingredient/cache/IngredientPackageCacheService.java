@@ -33,10 +33,7 @@ public class IngredientPackageCacheService {
 
     private final IngredientPackageMapper packageMapper;
 
-
-    // =====================================================
-    // 1. CACHE ALL PACKAGES OF AN INGREDIENT
-    // =====================================================
+    // Cache all packages of an ingredient
 
     @Cacheable(
             cacheNames = CacheNames.INGREDIENT_PACKAGES,
@@ -65,10 +62,7 @@ public class IngredientPackageCacheService {
                 .toList();
     }
 
-
-    // =====================================================
-    // 2. CACHE PACKAGE DETAILS
-    // =====================================================
+    // Cache package details
 
     @Cacheable(
             cacheNames = CacheNames.INGREDIENT_PACKAGE_DETAILS,
@@ -105,10 +99,7 @@ public class IngredientPackageCacheService {
         );
     }
 
-
-    // =====================================================
-    // 3. EVICT PACKAGE LIST
-    // =====================================================
+    // Evict package list
 
     @CacheEvict(
             cacheNames = CacheNames.INGREDIENT_PACKAGES,
@@ -126,10 +117,7 @@ public class IngredientPackageCacheService {
         );
     }
 
-
-    // =====================================================
-    // 4. EVICT PACKAGE LIST AND DETAILS
-    // =====================================================
+    // Evict package list and details
 
     @Caching(evict = {
 

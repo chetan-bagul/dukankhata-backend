@@ -1,0 +1,39 @@
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+spring:
+  flyway:
+    enabled: ${APP_STAGING_MIGRATE:false}
+  data:
+    redis:
+      connect-timeout: ${APP_REDIS_CONNECT_TIMEOUT:3s}
+      timeout: ${APP_REDIS_COMMAND_TIMEOUT:2s}
+  datasource:
+    hikari:
+      connection-timeout: ${APP_POOL_WAIT_MS:5000}
+  mvc:
+    log-request-details: false
+  jpa:
+    show-sql: false
+logging:
+  level:
+    root: INFO
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    org.springframework.data.redis: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: "OFF"
+    org.springframework.jdbc.core: WARN
+    com.dukanKhataBackend.demo: INFO
+
+app:
+  allow-loopback-redis: ${APP_ALLOW_LOOPBACK_REDIS:false}
+  migration-approval: ${APP_MIGRATION_APPROVAL:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  session:
+    cookie-secure: ${COOKIE_SECURE:true}
+    timeout-seconds: ${SESSION_TIMEOUT_SECONDS:900}

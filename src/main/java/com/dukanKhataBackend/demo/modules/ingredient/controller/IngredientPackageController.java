@@ -30,10 +30,7 @@ public class IngredientPackageController {
 
     private final IngredientPackageService packageService;
 
-
-    // =====================================================
-    // 1. CREATE PACKAGE
-    // =====================================================
+    // Create package
 
     @PostMapping
     public ResponseEntity<ApiResponse<IngredientPackageResponse>>
@@ -58,10 +55,7 @@ public class IngredientPackageController {
                 ));
     }
 
-
-    // =====================================================
-    // 2. GET ALL PACKAGES
-    // =====================================================
+    // Get all packages
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<IngredientPackageResponse>>>
@@ -86,10 +80,7 @@ public class IngredientPackageController {
         );
     }
 
-
-    // =====================================================
-    // 3. GET PACKAGE BY ID
-    // =====================================================
+    // Get package by ID
 
     @GetMapping("/{packageId}")
     public ResponseEntity<ApiResponse<IngredientPackageResponse>>
@@ -114,10 +105,7 @@ public class IngredientPackageController {
         );
     }
 
-
-    // =====================================================
-    // 4. UPDATE PACKAGE
-    // =====================================================
+    // Update package
 
     @PutMapping("/{packageId}")
     public ResponseEntity<ApiResponse<IngredientPackageResponse>>
@@ -144,10 +132,7 @@ public class IngredientPackageController {
         );
     }
 
-
-    // =====================================================
-    // 5. ARCHIVE PACKAGE
-    // =====================================================
+    // Archive package
 
     @PatchMapping("/{packageId}/archive")
     public ResponseEntity<ApiResponse<IngredientPackageResponse>>
@@ -172,10 +157,7 @@ public class IngredientPackageController {
         );
     }
 
-
-    // =====================================================
-    // 6. RESTORE PACKAGE
-    // =====================================================
+    // Restore package
 
     @PatchMapping("/{packageId}/restore")
     public ResponseEntity<ApiResponse<IngredientPackageResponse>>

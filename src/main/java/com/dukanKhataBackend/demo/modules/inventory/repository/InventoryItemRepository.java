@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.repository;
 
 import com.dukanKhataBackend.demo.modules.inventory.entity.InventoryItem;
@@ -22,71 +21,50 @@ import java.util.Optional;
 public interface InventoryItemRepository
         extends JpaRepository<InventoryItem, Long> {
 
-
-    // ==========================================
-    // 1. Business-specific inventory lookup
-    // ==========================================
+    // Business-specific inventory lookup
 
     Optional<InventoryItem> findByIdAndBusinessId(
             Long id,
             Long businessId
     );
 
-
-    // ==========================================
-    // 2. Ingredient inventory lookup
-    // ==========================================
+    // Ingredient inventory lookup
 
     Optional<InventoryItem> findByBusinessIdAndIngredientId(
             Long businessId,
             Long ingredientId
     );
 
-
-    // ==========================================
-    // 3. Product inventory lookup
-    // ==========================================
+    // Product inventory lookup
 
     Optional<InventoryItem> findByBusinessIdAndProductId(
             Long businessId,
             Long productId
     );
 
-
-    // ==========================================
-    // 4. Check existing ingredient inventory
-    // ==========================================
+    // Check existing ingredient inventory
 
     boolean existsByBusinessIdAndIngredientId(
             Long businessId,
             Long ingredientId
     );
 
-
-    // ==========================================
-    // 5. Check existing product inventory
-    // ==========================================
+    // Check existing product inventory
 
     boolean existsByBusinessIdAndProductId(
             Long businessId,
             Long productId
     );
 
-
-    // ==========================================
-    // 6. Get all business inventory
+    // Get all business inventory
     //    with pagination
-    // ==========================================
 
     Page<InventoryItem> findAllByBusinessId(
             Long businessId,
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 7. Filter inventory by item type
-    // ==========================================
+    // Filter inventory by item type
 
     Page<InventoryItem> findAllByBusinessIdAndItemType(
             Long businessId,
@@ -94,32 +72,23 @@ public interface InventoryItemRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 8. Count total inventory items
-    // ==========================================
+    // Count total inventory items
 
     long countByBusinessId(
             Long businessId
     );
 
-
-    // ==========================================
-    // 9. Count inventory items by type
-    // ==========================================
+    // Count inventory items by type
 
     long countByBusinessIdAndItemType(
             Long businessId,
             InventoryItemType itemType
     );
 
-
-    // ==========================================
-    // 10. Find low-stock inventory items
+    // Find low-stock inventory items
     //
     // Exclude inactive ingredients and ingredients
     // whose inventory tracking is disabled.
-    // ==========================================
 
     @Query("""
             SELECT i
@@ -152,10 +121,7 @@ public interface InventoryItemRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 11. Count low-stock inventory items
-    // ==========================================
+    // Count low-stock inventory items
 
     @Query("""
             SELECT COUNT(i)
@@ -187,10 +153,7 @@ public interface InventoryItemRepository
             @Param("businessId") Long businessId
     );
 
-
-    // ==========================================
-    // 12. Find out-of-stock inventory items
-    // ==========================================
+    // Find out-of-stock inventory items
 
     @Query("""
             SELECT i
@@ -223,19 +186,16 @@ public interface InventoryItemRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 13. Calculate total inventory valuation
+    // Calculate total inventory valuation
     //
     // Current quantity multiplied by average
     // cost per base unit.
     //
     // Returns zero when inventory is empty.
-    // ==========================================
 
     @Query("""
             SELECT COALESCE(
-                SUM(i.currentQuantity * i.averageUnitCost),
+                SUM(ROUND(i.currentQuantity * i.averageUnitCost, 2)),
                 0
             )
             FROM InventoryItem i
@@ -265,7 +225,6 @@ public interface InventoryItemRepository
             @Param("businessId") Long businessId
     );
 
-
     // Batch lookup for movement history: never fetch another business's items.
     List<InventoryItem> findAllByBusinessIdAndIdIn(
             Long businessId, Collection<Long> ids);
@@ -294,7 +253,7 @@ public interface InventoryItemRepository
                    COUNT(i) AS itemCount,
                    SUM(CASE WHEN i.currentQuantity <= i.minimumStockLevel THEN 1 ELSE 0 END) AS lowStockCount,
                    SUM(CASE WHEN i.currentQuantity = 0 THEN 1 ELSE 0 END) AS outOfStockCount,
-                   SUM(i.currentQuantity * i.averageUnitCost) AS totalValue
+                   SUM(ROUND(i.currentQuantity * i.averageUnitCost, 2)) AS totalValue
             FROM InventoryItem i
             WHERE i.businessId = :businessId AND
             """ + OPERATIONAL_ITEM + " GROUP BY i.itemType")

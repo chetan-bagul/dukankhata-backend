@@ -27,10 +27,7 @@ public class IngredientController {
 
     private final IngredientService ingredientService;
 
-
-    // =====================================================
-    // 1. CREATE INGREDIENT
-    // =====================================================
+    // Create ingredient
 
     @PostMapping
     public ResponseEntity<ApiResponse<IngredientResponse>>
@@ -53,10 +50,7 @@ public class IngredientController {
                 ));
     }
 
-
-    // =====================================================
-    // 2. GET ALL INGREDIENTS
-    // =====================================================
+    // Get all ingredients
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<IngredientResponse>>>
@@ -79,10 +73,7 @@ public class IngredientController {
         );
     }
 
-
-    // =====================================================
-    // 3. GET INGREDIENT BY ID
-    // =====================================================
+    // Get ingredient by ID
 
     @GetMapping("/{ingredientId}")
     public ResponseEntity<ApiResponse<IngredientResponse>>
@@ -105,10 +96,7 @@ public class IngredientController {
         );
     }
 
-
-    // =====================================================
-    // 4. UPDATE INGREDIENT
-    // =====================================================
+    // Update ingredient
 
     @PutMapping("/{ingredientId}")
     public ResponseEntity<ApiResponse<IngredientResponse>>
@@ -133,10 +121,7 @@ public class IngredientController {
         );
     }
 
-
-    // =====================================================
-    // 5. ARCHIVE INGREDIENT
-    // =====================================================
+    // Archive ingredient
 
     @PatchMapping("/{ingredientId}/archive")
     public ResponseEntity<ApiResponse<IngredientResponse>>
@@ -159,10 +144,7 @@ public class IngredientController {
         );
     }
 
-
-    // =====================================================
-    // 6. RESTORE INGREDIENT
-    // =====================================================
+    // Restore ingredient
 
     @PatchMapping("/{ingredientId}/restore")
     public ResponseEntity<ApiResponse<IngredientResponse>>

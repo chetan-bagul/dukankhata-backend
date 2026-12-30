@@ -68,20 +68,21 @@ import static org.mockito.Mockito.when;
                 "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
                 "spring.flyway.enabled=false",
                 "spring.data.redis.host=127.0.0.1",
-                "spring.data.redis.port=${TEST_REDIS_PORT:16379}",
+                "spring.data.redis.url=redis://127.0.0.1:16379/15",
+                "spring.data.redis.port=16379",
                 "spring.data.redis.database=15",
                 "spring.data.redis.password=",
                 "spring.data.redis.username=",
                 "spring.data.redis.ssl.enabled=false",
                 "app.session.cookie-secure=false",
-                "app.session.timeout-seconds=1800",
+                "app.session.timeout-seconds=900",
                 "logging.level.org.springframework.security=INFO"
         })
 class RedisAuthenticationTests {
 
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration
-    @Import({SecurityConfig.class, SessionConfig.class, PasswordConfig.class,
+    @Import({com.dukanKhataBackend.demo.security.AuthRateLimiter.class, SecurityConfig.class, SessionConfig.class, PasswordConfig.class,
             AuthenticationConfig.class, CacheActivationConfig.class, AuthController.class,
             SessionAuthService.class, CustomUserDetailsService.class, UserMapper.class,
             BusinessController.class, BusinessServiceImpl.class, BusinessCacheService.class,
@@ -164,8 +165,8 @@ class RedisAuthenticationTests {
             assertNull(sessions.findById(anonymous));
             Session stored = sessions.findById(authenticated);
             assertNotNull(stored);
-            assertEquals(Duration.ofSeconds(1800), stored.getMaxInactiveInterval());
-            assertTtl("dukankhata:session:sessions:" + authenticated, 1800);
+            assertEquals(Duration.ofSeconds(900), stored.getMaxInactiveInterval());
+            assertTtl("dukankhata:session:sessions:" + authenticated, 900);
             SecurityContext context = stored.getAttribute("SPRING_SECURITY_CONTEXT");
             assertNotNull(context);
             assertEquals(new SessionPrincipal(ownerId, email), context.getAuthentication().getPrincipal());

@@ -46,7 +46,6 @@ class RecipeCalculationServiceTest {
 
     private IngredientPackage teaPacket;
 
-
     @BeforeEach
     void setUp() {
 
@@ -113,7 +112,6 @@ class RecipeCalculationServiceTest {
                 .build();
     }
 
-
     @Test
     void shouldConvertLitresToMillilitres() {
 
@@ -144,7 +142,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     @Test
     void shouldConvertPackageToGrams() {
 
@@ -168,7 +165,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     @Test
     void shouldRejectIncompatibleMeasurement() {
 
@@ -190,7 +186,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     @Test
     void shouldRejectPackageFromAnotherIngredient() {
 
@@ -211,7 +206,6 @@ class RecipeCalculationServiceTest {
                 )
         );
     }
-
 
     @Test
     void shouldCalculateCombinedVolume() {
@@ -269,7 +263,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     @Test
     void shouldCalculateIndividualBatches() {
 
@@ -299,7 +292,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     @Test
     void shouldRejectInvalidLossPercentage() {
 
@@ -315,7 +307,6 @@ class RecipeCalculationServiceTest {
                 () -> calculate(request, 3)
         );
     }
-
 
     @Test
     void shouldRejectDuplicateIngredients() {
@@ -348,7 +339,6 @@ class RecipeCalculationServiceTest {
                 () -> calculate(request, 3)
         );
     }
-
 
     @Test
     void shouldCalculateFixedYieldRecipe() {
@@ -403,7 +393,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     @Test
     void shouldRejectInvalidBatchCount() {
 
@@ -419,7 +408,6 @@ class RecipeCalculationServiceTest {
                 () -> calculate(request, 0)
         );
     }
-
 
     @Test
     void shouldRejectIngredientFromAnotherBusiness() {
@@ -456,7 +444,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     @Test
     void shouldRejectIncorrectInputVolume() {
 
@@ -484,7 +471,6 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     // Helper methods used by test cases
 
     private RecipePreviewResponse calculate(
@@ -504,7 +490,6 @@ class RecipeCalculationServiceTest {
                 Map.of(1L, teaPacket)
         ).preview();
     }
-
 
     private CreateRecipeRequest createVolumeRecipe(
             BatchCalculationMode calculationMode,
@@ -529,7 +514,6 @@ class RecipeCalculationServiceTest {
                 ingredients
         );
     }
-
 
     private List<RecipeIngredientRequest> defaultIngredients() {
 
@@ -557,14 +541,12 @@ class RecipeCalculationServiceTest {
         );
     }
 
-
     private static BigDecimal decimal(
             String value
     ) {
 
         return new BigDecimal(value);
     }
-
 
     private static void assertDecimal(
             String expected,

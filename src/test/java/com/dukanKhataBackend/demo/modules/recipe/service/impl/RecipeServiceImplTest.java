@@ -62,7 +62,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class RecipeServiceImplTest {
 
-
     private static final Long BUSINESS_ID = 1L;
 
     private static final Long PRODUCT_ID = 10L;
@@ -70,7 +69,6 @@ class RecipeServiceImplTest {
     private static final Long RECIPE_ID = 100L;
 
     private static final Long INGREDIENT_ID = 20L;
-
 
     @Mock
     private ProductRepository productRepository;
@@ -99,7 +97,6 @@ class RecipeServiceImplTest {
     @Mock
     private RecipeBusinessAccess businessAccess;
 
-
     @Mock
     private RecipeCacheService recipeCache;
 
@@ -117,7 +114,6 @@ class RecipeServiceImplTest {
         verifyNoInteractions(productRepository, recipeCache);
     }
 
-
     private Product product;
 
     private ProductRecipe currentRecipe;
@@ -125,7 +121,6 @@ class RecipeServiceImplTest {
     private Ingredient ingredient;
 
     private CreateRecipeRequest request;
-
 
     @BeforeEach
     void setUp() {
@@ -139,7 +134,6 @@ class RecipeServiceImplTest {
                 .sellingPrice(new BigDecimal("12.00"))
                 .active(true)
                 .build();
-
 
         currentRecipe = ProductRecipe.builder()
                 .id(RECIPE_ID)
@@ -165,7 +159,6 @@ class RecipeServiceImplTest {
                 .active(true)
                 .build();
 
-
         ingredient = Ingredient.builder()
                 .id(INGREDIENT_ID)
                 .businessId(BUSINESS_ID)
@@ -173,7 +166,6 @@ class RecipeServiceImplTest {
                 .baseUnit(BaseUnit.ML)
                 .active(true)
                 .build();
-
 
         request = createRequest(
                 List.of(
@@ -187,7 +179,6 @@ class RecipeServiceImplTest {
         );
     }
 
-
     // TEST 1: Reject duplicate active recipe
 
     @Test
@@ -195,14 +186,12 @@ class RecipeServiceImplTest {
 
         mockLockedProduct();
 
-
         when(recipeRepository
                 .existsByBusinessIdAndProductIdAndActiveTrue(
                         BUSINESS_ID,
                         PRODUCT_ID
                 ))
                 .thenReturn(true);
-
 
         assertThrows(
                 DuplicateResourceException.class,
@@ -213,11 +202,9 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         verify(recipeRepository, never())
                 .saveAndFlush(any(ProductRecipe.class));
     }
-
 
     // TEST 2: Reject quantity-based product
 
@@ -234,9 +221,7 @@ class RecipeServiceImplTest {
                 .active(true)
                 .build();
 
-
         mockLockedProduct();
-
 
         assertThrows(
                 BusinessException.class,
@@ -247,10 +232,8 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         verifyNoInteractions(recipeRepository);
     }
-
 
     // TEST 3: Reject archived product
 
@@ -261,7 +244,6 @@ class RecipeServiceImplTest {
 
         mockLockedProduct();
 
-
         assertThrows(
                 BusinessException.class,
                 () -> recipeService.createRecipe(
@@ -271,10 +253,8 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         verifyNoInteractions(recipeRepository);
     }
-
 
     // TEST 4: Reject unauthorized business
 
@@ -286,7 +266,6 @@ class RecipeServiceImplTest {
         )).when(businessAccess)
                 .lockActiveBusiness(BUSINESS_ID);
 
-
         assertThrows(
                 ResourceNotFoundException.class,
                 () -> recipeService.createRecipe(
@@ -296,13 +275,11 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         verifyNoInteractions(
                 productRepository,
                 recipeRepository
         );
     }
-
 
     // TEST 5: Reject outdated recipe update
 
@@ -313,13 +290,11 @@ class RecipeServiceImplTest {
 
         mockActiveRecipe();
 
-
         UpdateRecipeRequest updateRequest =
                 new UpdateRecipeRequest(
                         2,
                         request
                 );
-
 
         assertThrows(
                 RecipeConflictException.class,
@@ -330,14 +305,11 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         assertTrue(currentRecipe.isActive());
-
 
         verify(recipeRepository, never())
                 .saveAndFlush(any(ProductRecipe.class));
     }
-
 
     // TEST 6: Reject outdated archive request
 
@@ -348,7 +320,6 @@ class RecipeServiceImplTest {
 
         mockActiveRecipe();
 
-
         assertThrows(
                 RecipeConflictException.class,
                 () -> recipeService.archiveRecipe(
@@ -358,14 +329,11 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         assertTrue(currentRecipe.isActive());
-
 
         verify(recipeRepository, never())
                 .saveAndFlush(any(ProductRecipe.class));
     }
-
 
     // TEST 7: Archive active recipe
     @Test
@@ -421,10 +389,8 @@ class RecipeServiceImplTest {
                 BUSINESS_ID
         )).thenReturn(Optional.of(product));
 
-
         when(recipeCache.getActiveRecipe(BUSINESS_ID, PRODUCT_ID, product))
                 .thenThrow(new ResourceNotFoundException("Active recipe not found"));
-
 
         assertThrows(
                 ResourceNotFoundException.class,
@@ -435,14 +401,12 @@ class RecipeServiceImplTest {
         );
     }
 
-
     // TEST 9: Reject duplicate ingredient IDs
 
     @Test
     void shouldRejectDuplicateIngredients() {
 
         mockLockedProduct();
-
 
         RecipeIngredientRequest duplicate =
                 new RecipeIngredientRequest(
@@ -452,7 +416,6 @@ class RecipeServiceImplTest {
                         MeasurementUnit.LITRE
                 );
 
-
         CreateRecipeRequest invalidRequest =
                 createRequest(
                         List.of(
@@ -460,7 +423,6 @@ class RecipeServiceImplTest {
                                 duplicate
                         )
                 );
-
 
         assertThrows(
                 BusinessException.class,
@@ -471,12 +433,10 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         verifyNoInteractions(ingredientRepository);
 
         verifyNoInteractions(calculationService);
     }
-
 
     // TEST 10: Reject archived ingredient
 
@@ -485,15 +445,12 @@ class RecipeServiceImplTest {
 
         mockLockedProduct();
 
-
         ingredient.setActive(false);
-
 
         when(ingredientRepository.findAllByBusinessIdAndIdIn(
                 eq(BUSINESS_ID),
                 anyCollection()
         )).thenReturn(List.of(ingredient));
-
 
         assertThrows(
                 BusinessException.class,
@@ -504,10 +461,8 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         verifyNoInteractions(calculationService);
     }
-
 
     // TEST 11: Preview must not save records
 
@@ -519,21 +474,16 @@ class RecipeServiceImplTest {
                 BUSINESS_ID
         )).thenReturn(Optional.of(product));
 
-
         mockIngredientLookup();
-
 
         RecipePreviewResponse expected =
                 createPreview();
 
-
         RecipeCalculationResult calculation =
                 mock(RecipeCalculationResult.class);
 
-
         when(calculation.preview())
                 .thenReturn(expected);
-
 
         when(calculationService.calculate(
                 eq(product),
@@ -542,7 +492,6 @@ class RecipeServiceImplTest {
                 anyMap(),
                 anyMap()
         )).thenReturn(calculation);
-
 
         RecipePreviewResponse result =
                 recipeService.previewRecipe(
@@ -554,15 +503,12 @@ class RecipeServiceImplTest {
                         )
                 );
 
-
         assertEquals(expected, result);
-
 
         verifyNoInteractions(recipeRepository);
 
         verifyNoInteractions(recipeIngredientRepository);
     }
-
 
     // TEST 12: Reject invalid batch count
 
@@ -573,7 +519,6 @@ class RecipeServiceImplTest {
                 PRODUCT_ID,
                 BUSINESS_ID
         )).thenReturn(Optional.of(product));
-
 
         assertThrows(
                 BusinessException.class,
@@ -587,10 +532,8 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         verifyNoInteractions(calculationService);
     }
-
 
     // TEST 13: Create next recipe version
 
@@ -601,16 +544,13 @@ class RecipeServiceImplTest {
 
         mockIngredientLookup();
 
-
         when(recipeRepository.findLatestVersion(
                 BUSINESS_ID,
                 PRODUCT_ID
         )).thenReturn(2);
 
-
         RecipeCalculationResult calculation =
                 mockCalculation();
-
 
         ProductRecipe newRecipe =
                 ProductRecipe.builder()
@@ -621,19 +561,16 @@ class RecipeServiceImplTest {
                         .active(true)
                         .build();
 
-
         mockRecipePersistence(
                 newRecipe,
                 3
         );
-
 
         recipeService.createRecipe(
                 BUSINESS_ID,
                 PRODUCT_ID,
                 request
         );
-
 
         verify(recipeMapper).toEntity(
                 eq(product),
@@ -644,15 +581,12 @@ class RecipeServiceImplTest {
                 eq(46)
         );
 
-
         verify(recipeRepository)
                 .saveAndFlush(newRecipe);
-
 
         verify(recipeIngredientRepository)
                 .saveAllAndFlush(anyList());
     }
-
 
     // TEST 14: Archive old version before saving new version
 
@@ -665,15 +599,12 @@ class RecipeServiceImplTest {
 
         mockIngredientLookup();
 
-
         when(recipeRepository.findLatestVersion(
                 BUSINESS_ID,
                 PRODUCT_ID
         )).thenReturn(1);
 
-
         mockCalculation();
-
 
         ProductRecipe newRecipe =
                 ProductRecipe.builder()
@@ -684,16 +615,13 @@ class RecipeServiceImplTest {
                         .active(true)
                         .build();
 
-
         when(recipeRepository.saveAndFlush(currentRecipe))
                 .thenReturn(currentRecipe);
-
 
         mockRecipePersistence(
                 newRecipe,
                 2
         );
-
 
         recipeService.updateRecipe(
                 BUSINESS_ID,
@@ -704,11 +632,9 @@ class RecipeServiceImplTest {
                 )
         );
 
-
         assertFalse(currentRecipe.isActive());
 
         assertTrue(newRecipe.isActive());
-
 
         InOrder order = inOrder(
                 businessAccess,
@@ -717,10 +643,8 @@ class RecipeServiceImplTest {
                 recipeIngredientRepository
         );
 
-
         order.verify(businessAccess)
                 .lockActiveBusiness(BUSINESS_ID);
-
 
         order.verify(productRepository)
                 .findByIdAndBusinessIdForUpdate(
@@ -728,23 +652,17 @@ class RecipeServiceImplTest {
                         BUSINESS_ID
                 );
 
-
         order.verify(recipeRepository)
                 .saveAndFlush(currentRecipe);
 
-
         order.verify(recipeRepository)
                 .saveAndFlush(newRecipe);
-
 
         order.verify(recipeIngredientRepository)
                 .saveAllAndFlush(anyList());
     }
 
-
-    // ==================================================
-    // REUSABLE TEST METHODS
-    // ==================================================
+    // Reusable test methods
 
     private void mockLockedProduct() {
 
@@ -753,7 +671,6 @@ class RecipeServiceImplTest {
                 BUSINESS_ID
         )).thenReturn(Optional.of(product));
     }
-
 
     private void mockActiveRecipe() {
 
@@ -765,7 +682,6 @@ class RecipeServiceImplTest {
                 .thenReturn(Optional.of(currentRecipe));
     }
 
-
     private void mockIngredientLookup() {
 
         when(ingredientRepository.findAllByBusinessIdAndIdIn(
@@ -773,7 +689,6 @@ class RecipeServiceImplTest {
                 anyCollection()
         )).thenReturn(List.of(ingredient));
     }
-
 
     private CreateRecipeRequest createRequest(
             List<RecipeIngredientRequest> ingredients
@@ -793,7 +708,6 @@ class RecipeServiceImplTest {
                 ingredients
         );
     }
-
 
     private RecipePreviewResponse createPreview() {
 
@@ -816,20 +730,16 @@ class RecipeServiceImplTest {
                 .build();
     }
 
-
     private RecipeCalculationResult mockCalculation() {
 
         RecipeCalculationResult calculation =
                 mock(RecipeCalculationResult.class);
 
-
         when(calculation.preview())
                 .thenReturn(createPreview());
 
-
         when(calculation.calculatedIngredients())
                 .thenReturn(List.of());
-
 
         when(calculationService.calculate(
                 eq(product),
@@ -839,10 +749,8 @@ class RecipeServiceImplTest {
                 anyMap()
         )).thenReturn(calculation);
 
-
         return calculation;
     }
-
 
     private void mockRecipePersistence(
             ProductRecipe newRecipe,
@@ -858,10 +766,8 @@ class RecipeServiceImplTest {
                 eq(46)
         )).thenReturn(newRecipe);
 
-
         when(recipeRepository.saveAndFlush(newRecipe))
                 .thenReturn(newRecipe);
-
 
         when(recipeIngredientRepository.saveAllAndFlush(
                 anyList()

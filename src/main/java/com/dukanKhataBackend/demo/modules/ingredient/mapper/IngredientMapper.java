@@ -27,7 +27,6 @@ public class IngredientMapper {
                 .build();
     }
 
-
     // Update an existing ingredient
 
     public void updateEntity(
@@ -39,7 +38,6 @@ public class IngredientMapper {
                 request.name().strip()
         );
     }
-
 
     // Convert ingredient entity into response DTO
 
@@ -57,7 +55,6 @@ public class IngredientMapper {
                 .updatedAt(ingredient.getUpdatedAt())
                 .build();
     }
-
 
     // Convert multiple ingredients into response DTOs
 

@@ -48,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * No Supabase or production connection is required.
  */
 @EnabledIfEnvironmentVariable(named = "RUN_PART12_INTEGRATION", matches = "true")
+@org.springframework.test.context.TestPropertySource(locations="classpath:isolated.properties")
 @SpringBootTest(properties = {
         "app.inventory.cache.reads-enabled=true",
         "spring.datasource.url=jdbc:postgresql://127.0.0.1:15432/postgres",
@@ -240,7 +241,13 @@ class Part12InventoryIntegrationTest {
     }
 
     @Autowired StringRedisTemplate redis;
+    @Autowired com.dukanKhataBackend.demo.modules.inventory.cache.InventoryGeneration generation;
     private static final String PREFIX = "dukankhata:cache:inventory-";
+
+    private void assertPriorGenerationUnreachable(List<String> keys) {
+        String current = ":g:" + generation.current(businessId);
+        keys.forEach(key -> assertFalse(key.endsWith(current), key));
+    }
 
     private List<String> warmInventory(Long id) {
         var all = new InventoryFilterRequest(null, false, false, 0, 10, "id", "ASC");
@@ -249,11 +256,12 @@ class Part12InventoryIntegrationTest {
         inventory.getInventorySummary(businessId);
         inventory.getInventory(businessId, all);
         inventory.getLowStockItems(businessId, low);
+        String suffix = ":g:" + generation.current(businessId);
         List<String> keys = List.of(
-                PREFIX + "item::" + InventoryCacheKey.item(businessId, id),
-                PREFIX + "summary::" + InventoryCacheKey.summary(businessId),
-                PREFIX + "list::" + InventoryCacheKey.list(businessId, all),
-                PREFIX + "low-stock::" + InventoryCacheKey.list(businessId, low));
+                PREFIX + "item::" + InventoryCacheKey.item(businessId, id) + suffix,
+                PREFIX + "summary::" + InventoryCacheKey.summary(businessId) + suffix,
+                PREFIX + "list::" + InventoryCacheKey.list(businessId, all) + suffix,
+                PREFIX + "low-stock::" + InventoryCacheKey.list(businessId, low) + suffix);
         for (int i = 0; i < keys.size(); i++) {
             long ttl = redis.getExpire(keys.get(i));
             assertTrue(ttl > 0 && ttl <= (i < 2 ? 60 : 30), keys.get(i) + " ttl=" + ttl);
@@ -271,7 +279,7 @@ class Part12InventoryIntegrationTest {
         redis.opsForValue().set(other, "sentinel", java.time.Duration.ofSeconds(60));
         try {
             ingredients.updateIngredient(businessId, ingredientId, new UpdateIngredientRequest("Fresh milk"));
-            keys.forEach(key -> assertFalse(redis.hasKey(key), key));
+            assertPriorGenerationUnreachable(keys);
             assertEquals("sentinel", redis.opsForValue().get(other));
             assertEquals("Fresh milk", inventory.getInventoryItem(businessId, id).itemName());
             assertEquals("Fresh milk", inventory.getLowStockItems(businessId, null).content().getFirst().itemName());
@@ -295,7 +303,7 @@ class Part12InventoryIntegrationTest {
                 new OpeningStockRequest(number("4"), number("12"), null), number("5"))).id();
         var keys = warmInventory(id);
         products.updateProduct(businessId, product, new UpdateProductRequest("Biscuit", "piece", number("6")));
-        keys.forEach(key -> assertFalse(redis.hasKey(key), key));
+        assertPriorGenerationUnreachable(keys);
         assertEquals("Biscuit", inventory.getInventoryItem(businessId, id).itemName());
         products.archiveProduct(businessId, product);
         assertEquals(0, inventory.getInventorySummary(businessId).totalInventoryItems());
@@ -309,6 +317,7 @@ class Part12InventoryIntegrationTest {
     void rollbackKeepsWarmValuesAndCommittedAdjustmentRefreshesQuantity() {
         Long id = initialize("5", "1", "10").id();
         var keys = warmInventory(id);
+        long originalGeneration = generation.current(businessId);
         var change = new StockAdjustmentRequest(StockMovementType.ADJUSTMENT_IN, number("8"), null, "Count");
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
             inventory.adjustStock(businessId, id, change);
@@ -317,9 +326,10 @@ class Part12InventoryIntegrationTest {
             status.setRollbackOnly();
         });
         keys.forEach(key -> assertTrue(redis.hasKey(key)));
+        assertEquals(originalGeneration, generation.current(businessId));
         assertAmount("5", inventory.getInventoryItem(businessId, id).currentQuantity());
         inventory.adjustStock(businessId, id, change);
-        keys.forEach(key -> assertFalse(redis.hasKey(key)));
+        assertPriorGenerationUnreachable(keys);
         assertAmount("13", inventory.getInventoryItem(businessId, id).currentQuantity());
         assertEquals(0, inventory.getLowStockItems(businessId, null).totalElements());
     }

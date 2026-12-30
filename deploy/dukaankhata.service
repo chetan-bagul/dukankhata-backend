@@ -1,0 +1,25 @@
+[Unit]
+Description=Dukaan Khata API
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=4
+
+[Service]
+User=dukaan
+Group=dukaan
+WorkingDirectory=/opt/dukaankhata
+EnvironmentFile=/etc/dukaankhata/staging.env
+ExecStart=/usr/bin/java -XX:MaxRAMPercentage=55 -XX:+ExitOnOutOfMemoryError -jar /opt/dukaankhata/current.jar --spring.profiles.active=prod,loopback-proxy --server.address=127.0.0.1 --server.port=8080
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+SuccessExitStatus=143
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

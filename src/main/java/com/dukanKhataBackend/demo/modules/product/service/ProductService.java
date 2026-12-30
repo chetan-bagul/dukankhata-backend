@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.product.service;
 
 import com.dukanKhataBackend.demo.modules.product.dto.request.CreateProductRequest;
@@ -10,12 +9,10 @@ import java.util.List;
 
 public interface ProductService {
 
-
     ProductResponse createProduct(
             Long businessId,
             CreateProductRequest request
     );
-
 
     List<ProductResponse> getAllProducts(
             Long businessId,
@@ -23,12 +20,10 @@ public interface ProductService {
             Boolean active
     );
 
-
     ProductResponse getProductById(
             Long businessId,
             Long productId
     );
-
 
     ProductResponse updateProduct(
             Long businessId,
@@ -36,12 +31,10 @@ public interface ProductService {
             UpdateProductRequest request
     );
 
-
     ProductResponse archiveProduct(
             Long businessId,
             Long productId
     );
-
 
     ProductResponse restoreProduct(
             Long businessId,

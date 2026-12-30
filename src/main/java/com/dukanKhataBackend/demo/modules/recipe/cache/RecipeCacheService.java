@@ -56,12 +56,10 @@ public class RecipeCacheService {
                                 productId
                         );
 
-
         if (recipes.isEmpty()) {
 
             return List.of();
         }
-
 
         // Collect recipe IDs
 
@@ -69,7 +67,6 @@ public class RecipeCacheService {
                 recipes.stream()
                         .map(ProductRecipe::getId)
                         .toList();
-
 
         // Fetch ingredients of all recipes in one query
         // Avoid N+1 database queries
@@ -80,7 +77,6 @@ public class RecipeCacheService {
                                 businessId,
                                 recipeIds
                         );
-
 
         // Group ingredients by recipe ID
 
@@ -97,7 +93,6 @@ public class RecipeCacheService {
                     .add(ingredient);
         }
 
-
         // Prepare response for every recipe version
 
         List<RecipeResponse> responses =
@@ -110,7 +105,6 @@ public class RecipeCacheService {
                             recipe.getId(),
                             List.of()
                     );
-
 
             RecipeResponse response =
                     buildRecipeResponse(
@@ -140,9 +134,7 @@ public class RecipeCacheService {
     public void evictRecipeDetails(Long businessId, Long productId, Long recipeId) {
     }
 
-    // ==================================================
-    // BUILD RECIPE RESPONSE
-    // ==================================================
+    // Build recipe response
 
     public RecipeResponse buildRecipeResponse(
             Product product,
@@ -156,14 +148,12 @@ public class RecipeCacheService {
                                 recipe.getId()
                         );
 
-
         return buildRecipeResponse(
                 product,
                 recipe,
                 ingredients
         );
     }
-
 
     private RecipeResponse buildRecipeResponse(
             Product product,
@@ -172,7 +162,6 @@ public class RecipeCacheService {
     ) {
 
         BigDecimal remainingVolumeMl = null;
-
 
         // Calculate remaining volume using stored recipe values
 
@@ -187,7 +176,6 @@ public class RecipeCacheService {
                                     )
                             );
 
-
             remainingVolumeMl =
                     recipe.getUsableOutputVolumeMl()
                             .subtract(consumedVolume)
@@ -196,7 +184,6 @@ public class RecipeCacheService {
                                     RoundingMode.UNNECESSARY
                             );
         }
-
 
         // Estimated revenue uses current product selling price
         // This is not historical sales revenue
@@ -213,7 +200,6 @@ public class RecipeCacheService {
                                 RoundingMode.HALF_UP
                         );
 
-
         return recipeMapper.toResponse(
                 recipe,
                 product,
@@ -222,6 +208,5 @@ public class RecipeCacheService {
                 estimatedRevenue
         );
     }
-
 
 }

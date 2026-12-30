@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.calculation;
 
 import com.dukanKhataBackend.demo.modules.ingredient.enums.BaseUnit;
@@ -25,7 +24,6 @@ public class ProductionConsumptionCalculator {
     private final StockCalculationEngine
             stockCalculationEngine;
 
-
     // Normalized ingredient requirement for one batch
 
     public record IngredientRequirement(
@@ -43,7 +41,6 @@ public class ProductionConsumptionCalculator {
     ) {
     }
 
-
     // Calculated ingredient consumption for production
 
     public record IngredientConsumption(
@@ -60,7 +57,6 @@ public class ProductionConsumptionCalculator {
 
     ) {
     }
-
 
     // Calculate ingredient consumption for actual batches
 
@@ -129,7 +125,6 @@ public class ProductionConsumptionCalculator {
         );
     }
 
-
     // Calculate one ingredient's required base quantity
 
     public BigDecimal calculateRequiredQuantity(
@@ -165,7 +160,6 @@ public class ProductionConsumptionCalculator {
         );
     }
 
-
     // Return only ingredients that require inventory deductions
 
     public List<IngredientConsumption>
@@ -193,7 +187,6 @@ public class ProductionConsumptionCalculator {
 
         return List.copyOf(trackedIngredients);
     }
-
 
     // Calculate stock deduction for a tracked ingredient
 
@@ -232,7 +225,6 @@ public class ProductionConsumptionCalculator {
                 consumption.baseUnit()
         );
     }
-
 
     // Combine repeated references to the same ingredient
 
@@ -304,7 +296,6 @@ public class ProductionConsumptionCalculator {
         );
     }
 
-
     // Validate actual production batch count
 
     private void validateBatchCount(
@@ -330,7 +321,6 @@ public class ProductionConsumptionCalculator {
             );
         }
     }
-
 
     // Validate normalized recipe ingredient information
 

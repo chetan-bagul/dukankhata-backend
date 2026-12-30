@@ -34,7 +34,6 @@ public class IngredientPackageMapper {
                 .build();
     }
 
-
     // Update an existing package configuration
 
     public void updateEntity(
@@ -51,7 +50,6 @@ public class IngredientPackageMapper {
                         .setScale(3, RoundingMode.UNNECESSARY)
         );
     }
-
 
     // Convert package entity into response DTO
 
@@ -73,7 +71,6 @@ public class IngredientPackageMapper {
                 .updatedAt(ingredientPackage.getUpdatedAt())
                 .build();
     }
-
 
     // Convert multiple packages into response DTOs
 

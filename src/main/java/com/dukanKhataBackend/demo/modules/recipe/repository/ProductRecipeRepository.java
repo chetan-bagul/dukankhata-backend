@@ -15,14 +15,12 @@ import java.util.Optional;
 public interface ProductRecipeRepository
         extends JpaRepository<ProductRecipe, Long> {
 
-
     // Get all recipe versions belonging to a business
 
     List<ProductRecipe>
     findAllByBusinessIdOrderByProductIdAscVersionDesc(
             Long businessId
     );
-
 
     // Get all active recipes belonging to a business
 
@@ -31,7 +29,6 @@ public interface ProductRecipeRepository
             Long businessId
     );
 
-
     // Get the currently active recipe of a product
 
     Optional<ProductRecipe>
@@ -39,7 +36,6 @@ public interface ProductRecipeRepository
             Long businessId,
             Long productId
     );
-
 
     // Get complete recipe version history of a product
 
@@ -52,7 +48,6 @@ public interface ProductRecipeRepository
     @Query("select recipe.id from ProductRecipe recipe where recipe.businessId = :businessId and recipe.productId = :productId")
     List<Long> findIdsByBusinessAndProduct(@Param("businessId") Long businessId, @Param("productId") Long productId);
 
-
     // Find a recipe using recipe ID, business ID and product ID
 
     Optional<ProductRecipe>
@@ -61,7 +56,6 @@ public interface ProductRecipeRepository
             Long businessId,
             Long productId
     );
-
 
     // Find a specific recipe version
 
@@ -72,14 +66,12 @@ public interface ProductRecipeRepository
             Integer version
     );
 
-
     // Check whether a product already has an active recipe
 
     boolean existsByBusinessIdAndProductIdAndActiveTrue(
             Long businessId,
             Long productId
     );
-
 
     // Fetch active recipes for multiple products
 
@@ -88,7 +80,6 @@ public interface ProductRecipeRepository
             Long businessId,
             Collection<Long> productIds
     );
-
 
     // Find the latest recipe version number
     // Return zero when no previous recipe exists

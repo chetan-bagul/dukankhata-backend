@@ -1,4 +1,3 @@
-
 package com.dukanKhataBackend.demo.modules.inventory.repository;
 
 import com.dukanKhataBackend.demo.modules.inventory.entity.StockMovement;
@@ -19,37 +18,25 @@ import java.util.Optional;
 public interface StockMovementRepository
         extends Repository<StockMovement, Long> {
 
-
-    // ==========================================
-    // 1. Save new stock movement
-    // ==========================================
+    // Save new stock movement
 
     <S extends StockMovement> S save(S movement);
 
-
-    // ==========================================
-    // 2. Business-specific movement lookup
-    // ==========================================
+    // Business-specific movement lookup
 
     Optional<StockMovement> findByIdAndBusinessId(
             Long id,
             Long businessId
     );
 
-
-    // ==========================================
-    // 3. Complete business movement history
-    // ==========================================
+    // Complete business movement history
 
     Page<StockMovement> findAllByBusinessIdOrderByCreatedAtDescIdDesc(
             Long businessId,
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 4. Movement history of an inventory item
-    // ==========================================
+    // Movement history of an inventory item
 
     Page<StockMovement> findAllByBusinessIdAndInventoryItemIdOrderByCreatedAtDescIdDesc(
             Long businessId,
@@ -57,10 +44,7 @@ public interface StockMovementRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 5. Filter business movements by type
-    // ==========================================
+    // Filter business movements by type
 
     Page<StockMovement> findAllByBusinessIdAndMovementTypeOrderByCreatedAtDescIdDesc(
             Long businessId,
@@ -68,10 +52,7 @@ public interface StockMovementRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 6. Filter item movements by type
-    // ==========================================
+    // Filter item movements by type
 
     Page<StockMovement> findAllByBusinessIdAndInventoryItemIdAndMovementTypeOrderByCreatedAtDescIdDesc(
             Long businessId,
@@ -80,10 +61,7 @@ public interface StockMovementRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 7. Check whether opening stock exists
-    // ==========================================
+    // Check whether opening stock exists
 
     boolean existsByBusinessIdAndInventoryItemIdAndMovementType(
             Long businessId,
@@ -91,10 +69,7 @@ public interface StockMovementRepository
             StockMovementType movementType
     );
 
-
-    // ==========================================
-    // 8. Prevent duplicate source movements
-    // ==========================================
+    // Prevent duplicate source movements
 
     boolean existsByBusinessIdAndInventoryItemIdAndMovementTypeAndReferenceTypeAndReferenceId(
             Long businessId,
@@ -104,10 +79,7 @@ public interface StockMovementRepository
             Long referenceId
     );
 
-
-    // ==========================================
-    // 9. Retrieve movement by source reference
-    // ==========================================
+    // Retrieve movement by source reference
 
     Optional<StockMovement> findByBusinessIdAndInventoryItemIdAndMovementTypeAndReferenceTypeAndReferenceId(
             Long businessId,
@@ -117,42 +89,30 @@ public interface StockMovementRepository
             Long referenceId
     );
 
-
-    // ==========================================
-    // 10. Latest recorded stock movement
-    // ==========================================
+    // Latest recorded stock movement
 
     Optional<StockMovement> findFirstByBusinessIdAndInventoryItemIdOrderByCreatedAtDescIdDesc(
             Long businessId,
             Long inventoryItemId
     );
 
-
-    // ==========================================
-    // 11. Business movement count
-    // ==========================================
+    // Business movement count
 
     long countByBusinessId(
             Long businessId
     );
 
-
-    // ==========================================
-    // 12. Inventory item movement count
-    // ==========================================
+    // Inventory item movement count
 
     long countByBusinessIdAndInventoryItemId(
             Long businessId,
             Long inventoryItemId
     );
 
-
-    // ==========================================
-    // 13. Business movement history by date
+    // Business movement history by date
     //
     // Start date is inclusive.
     // End date is exclusive.
-    // ==========================================
 
     @Query("""
             SELECT m
@@ -169,10 +129,7 @@ public interface StockMovementRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 14. Inventory item history by date
-    // ==========================================
+    // Inventory item history by date
 
     @Query("""
             SELECT m
@@ -191,13 +148,10 @@ public interface StockMovementRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 15. Flexible movement history filters
+    // Flexible movement history filters
     //
     // Null filter values mean no restriction
     // for that particular field.
-    // ==========================================
 
     @Query("""
             SELECT m
@@ -228,10 +182,7 @@ public interface StockMovementRepository
             Pageable pageable
     );
 
-
-    // ==========================================
-    // 16. Calculate total stock received
-    // ==========================================
+    // Calculate total stock received
 
     @Query("""
             SELECT COALESCE(SUM(m.quantity), 0)
@@ -249,12 +200,9 @@ public interface StockMovementRepository
             @Param("endDate") Instant endDate
     );
 
-
-    // ==========================================
-    // 17. Calculate total stock consumed
+    // Calculate total stock consumed
     //
     // Return a positive quantity for reporting.
-    // ==========================================
 
     @Query("""
             SELECT COALESCE(SUM(-m.quantity), 0)
@@ -272,12 +220,9 @@ public interface StockMovementRepository
             @Param("endDate") Instant endDate
     );
 
-
-    // ==========================================
-    // 18. Calculate net stock movement
+    // Calculate net stock movement
     //
     // Used for inventory reconciliation.
-    // ==========================================
 
     @Query("""
             SELECT COALESCE(SUM(m.quantity), 0)

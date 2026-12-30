@@ -61,7 +61,6 @@ public class RecipeIngredientMapper {
                 .build();
     }
 
-
     // Convert saved recipe ingredient into response DTO
 
     public RecipeIngredientResponse toResponse(
@@ -101,7 +100,6 @@ public class RecipeIngredientMapper {
                 .build();
     }
 
-
     // Convert multiple recipe ingredients into response DTOs
 
     public List<RecipeIngredientResponse> toResponseList(
@@ -112,7 +110,6 @@ public class RecipeIngredientMapper {
                 .map(this::toResponse)
                 .toList();
     }
-
 
     // Convert validated ingredient data into a preview response
     // without creating a database entity
@@ -149,7 +146,6 @@ public class RecipeIngredientMapper {
                 .normalizedQuantity(normalizedQuantity)
                 .build();
     }
-
 
     // Map calculated total ingredient requirements
 

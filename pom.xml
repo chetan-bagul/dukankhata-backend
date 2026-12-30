@@ -7,18 +7,22 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
 
 	<groupId>com.dukanKhataBackend</groupId>
 	<artifactId>demo</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.1-RC6</version>
 	<name>Dukan Khata Backend</name>
 	<description>Business management REST API</description>
 
 	<properties>
 		<java.version>25</java.version>
+        <postgresql.version>42.7.15</postgresql.version>
+        <tomcat.version>11.0.30</tomcat.version>
+        <spring-framework.version>7.1.1</spring-framework.version>
+        <spring-security.version>7.2.1</spring-security.version>
 	</properties>
 
 	<dependencies>
@@ -33,7 +37,6 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
-
 
 		<!-- Spring Data Redis -->
 		<dependency>
@@ -52,7 +55,6 @@
 			<groupId>org.springframework.session</groupId>
 			<artifactId>spring-session-data-redis</artifactId>
 		</dependency>
-
 
 		<!-- Request validation -->
 		<dependency>
@@ -112,7 +114,7 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- Spring Boot Testing -->
+		<!-- Spring Boot test support -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>

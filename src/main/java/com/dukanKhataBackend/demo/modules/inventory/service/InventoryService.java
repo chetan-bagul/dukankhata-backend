@@ -15,13 +15,9 @@ import com.dukanKhataBackend.demo.modules.inventory.dto.response.StockMovementRe
 
 import java.util.Optional;
 
-
 public interface InventoryService {
 
-
-    // =====================================================
-    // 1. INITIALIZE INVENTORY
-    // =====================================================
+    // Initialize inventory
 
     InventoryItemResponse initializeInventory(
 
@@ -31,10 +27,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 2. ENABLE OR DISABLE INGREDIENT INVENTORY TRACKING
-    // =====================================================
+    // Enable or disable ingredient inventory tracking
 
     Optional<InventoryItemResponse> updateIngredientTracking(
 
@@ -46,10 +39,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 3. MANUAL STOCK ADJUSTMENT
-    // =====================================================
+    // Manual stock adjustment
 
     InventoryItemResponse adjustStock(
 
@@ -61,10 +51,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 4. RECORD STOCK WASTAGE OR DAMAGE
-    // =====================================================
+    // Record stock wastage or damage
 
     InventoryItemResponse recordStockLoss(
 
@@ -76,10 +63,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 5. UPDATE MINIMUM STOCK LEVEL
-    // =====================================================
+    // Update minimum stock level
 
     InventoryItemResponse updateMinimumStock(
 
@@ -91,10 +75,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 6. GET INVENTORY ITEM BY ID
-    // =====================================================
+    // Get inventory item by ID
 
     InventoryItemResponse getInventoryItem(
 
@@ -104,10 +85,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 7. GET INVENTORY USING INGREDIENT ID
-    // =====================================================
+    // Get inventory using ingredient ID
 
     Optional<InventoryItemResponse> getIngredientInventory(
 
@@ -117,10 +95,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 8. GET INVENTORY USING PRODUCT ID
-    // =====================================================
+    // Get inventory using product ID
 
     Optional<InventoryItemResponse> getProductInventory(
 
@@ -130,10 +105,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 9. GET INVENTORY WITH FILTERS AND PAGINATION
-    // =====================================================
+    // Get inventory with filters and pagination
 
     InventoryPageResponse<InventoryItemResponse>
     getInventory(
@@ -144,10 +116,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 10. GET LOW-STOCK INVENTORY
-    // =====================================================
+    // Get low-stock inventory
 
     InventoryPageResponse<InventoryItemResponse>
     getLowStockItems(
@@ -158,10 +127,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 11. GET INVENTORY SUMMARY
-    // =====================================================
+    // Get inventory summary
 
     InventorySummaryResponse getInventorySummary(
 
@@ -169,10 +135,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 12. GET STOCK MOVEMENT HISTORY
-    // =====================================================
+    // Get stock movement history
 
     InventoryPageResponse<StockMovementResponse>
     getStockMovements(
@@ -183,10 +146,7 @@ public interface InventoryService {
 
     );
 
-
-    // =====================================================
-    // 13. GET STOCK MOVEMENT BY ID
-    // =====================================================
+    // Get stock movement by ID
 
     StockMovementResponse getStockMovement(
 

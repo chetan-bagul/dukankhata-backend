@@ -34,7 +34,6 @@ class IngredientCacheServiceTest {
     @InjectMocks
     private IngredientCacheService ingredientCacheService;
 
-
     private static final Long BUSINESS_ID = 1L;
 
     private static final Long INGREDIENT_ID = 10L;
@@ -42,7 +41,6 @@ class IngredientCacheServiceTest {
     private Ingredient ingredient;
 
     private IngredientResponse ingredientResponse;
-
 
     @BeforeEach
     void setUp() {
@@ -64,10 +62,7 @@ class IngredientCacheServiceTest {
                 .build();
     }
 
-
-    // =====================================================
-    // TEST 1: LOAD INGREDIENT LIST
-    // =====================================================
+    // Test 1: load ingredient list
 
     @Test
     void loadIngredientListFromRepository() {
@@ -97,10 +92,7 @@ class IngredientCacheServiceTest {
                 );
     }
 
-
-    // =====================================================
-    // TEST 2: LOAD INGREDIENT DETAILS
-    // =====================================================
+    // Test 2: load ingredient details
 
     @Test
     void loadIngredientDetailsFromRepository() {
@@ -126,10 +118,7 @@ class IngredientCacheServiceTest {
         assertEquals("Milk", result.name());
     }
 
-
-    // =====================================================
-    // TEST 3: REJECT MISSING INGREDIENT
-    // =====================================================
+    // Test 3: reject missing ingredient
 
     @Test
     void rejectMissingIngredient() {
@@ -152,10 +141,7 @@ class IngredientCacheServiceTest {
         verifyNoInteractions(ingredientMapper);
     }
 
-
-    // =====================================================
-    // TEST 4: HANDLE EMPTY INGREDIENT LIST
-    // =====================================================
+    // Test 4: handle empty ingredient list
 
     @Test
     void returnEmptyIngredientList() {
